@@ -1,19 +1,16 @@
 /**
- * app.js — Điều phối giao diện DAI MOTION (NguyenDai Motion - AE v2.0).
- * - Tự động render toàn bộ nhóm công cụ từ scripts.js
- * - Tìm kiếm tức thì không phân biệt dấu tiếng Việt trên toàn bộ 43 lệnh
- * - Hộp thoại nhập thông số Dark Mode mượt mà cho các công cụ có cấu hình
- * - Bảng đọc thông số Active Comp & Nhật ký Log / Preview Mode
+ * app.js — Điều phối giao diện QUICK FORM SUITE (Big Update).
+ * Thiết kế đồng bộ chuẩn QuickForm Brand OS v1.0 (Emerald × Dark Cinematic).
  */
 
 import { TOOL_GROUPS, ALL_TOOLS } from "./scripts.js";
 import { initAEBridge, runInAE, getBridgeMode } from "./bridge.js";
 
-// Gắn helper ra window để dễ gọi thử trong DevTools Console khi cần debug
 window.runInAE = runInAE;
 
 const dom = {
     envPill: document.getElementById("env-pill"),
+    envIcon: document.getElementById("env-icon"),
     envText: document.getElementById("env-text"),
     btnQuickComp: document.getElementById("btn-quick-comp"),
     searchInput: document.getElementById("search-input"),
@@ -39,24 +36,10 @@ const dom = {
 
     bottomBar: document.getElementById("bottom-bar"),
     btnToggleConsole: document.getElementById("btn-toggle-console"),
-    statusMsg: document.getElementById("status-msg"),
-
-    configModal: document.getElementById("config-modal"),
-    configForm: document.getElementById("config-form"),
-    modalTitle: document.getElementById("modal-title"),
-    modalFields: document.getElementById("modal-fields"),
-    modalSubmit: document.getElementById("btn-modal-submit"),
-    btnModalClose: document.getElementById("btn-modal-close"),
-    btnModalCancel: document.getElementById("btn-modal-cancel")
+    statusIcon: document.getElementById("status-icon"),
+    statusMsg: document.getElementById("status-msg")
 };
 
-// Lưu giá trị thông số người dùng vừa nhập cho từng công cụ trong phiên làm việc
-const savedToolParams = new Map();
-let activeModalState = null;
-
-/**
- * Chuẩn hóa chuỗi bỏ dấu tiếng Việt để tìm kiếm cực nhanh kể cả khi tắt Unikey trong AE
- */
 function normalizeSearchText(str) {
     return String(str || "")
         .toLowerCase()
@@ -74,7 +57,7 @@ function nowTimeStr() {
     });
 }
 
-function flashLed() {
+function flashBadge() {
     dom.envPill.classList.add("flash");
     setTimeout(() => dom.envPill.classList.remove("flash"), 140);
 }
@@ -83,6 +66,15 @@ function setStatus(message, state = "idle") {
     dom.bottomBar.dataset.state = state;
     dom.statusMsg.textContent = message;
     dom.statusMsg.title = message;
+
+    const iconMap = {
+        running: "…",
+        success: "✓",
+        preview: "!",
+        error: "×",
+        idle: "i"
+    };
+    dom.statusIcon.textContent = iconMap[state] || "i";
 }
 
 function appendLog(message, level = "info") {
@@ -104,12 +96,15 @@ function appendLog(message, level = "info") {
 function updateEnvironmentBadge(mode) {
     dom.envPill.dataset.mode = mode;
     if (mode === "ae") {
+        dom.envIcon.textContent = "✓";
         dom.envText.textContent = "AE Ready";
         setStatus("Đã kết nối After Effects CEP", "success");
     } else if (mode === "preview") {
-        dom.envText.textContent = "Preview Mode";
+        dom.envIcon.textContent = "!";
+        dom.envText.textContent = "Preview";
         setStatus("Preview Mode — Đang mở ngoài AE", "preview");
     } else {
+        dom.envIcon.textContent = "i";
         dom.envText.textContent = "Checking";
         setStatus("Đang kiểm tra kết nối CEP...", "running");
     }
@@ -126,15 +121,12 @@ function showCompInfo(data) {
     dom.compCard.classList.add("visible");
 }
 
-/**
- * Gửi lệnh JSX của công cụ sang After Effects (hoặc giả lập khi ở Preview Mode)
- */
-async function executeTool(tool, params, buttonEl) {
+async function executeTool(tool, buttonEl) {
     const displayLabel = tool.shortLabel || tool.title;
-    const jsxCode = tool.buildJsx(params);
+    const jsxCode = tool.buildJsx();
     dom.jsxPreviewBox.textContent = jsxCode.trim();
 
-    flashLed();
+    flashBadge();
     if (buttonEl) {
         buttonEl.classList.add("triggered");
         buttonEl.disabled = true;
@@ -145,7 +137,9 @@ async function executeTool(tool, params, buttonEl) {
     try {
         const previewFallback = tool.previewMock || {
             ok: true,
-            message: `[Preview Mode] Đã mô phỏng lệnh "${tool.title}". Mở trong After Effects để chạy thật.`
+            message: tool.hasPalette
+                ? `[Preview Mode] Bung cửa sổ Setting nổi "${displayLabel}" ngoài Dock Panel trong AE.`
+                : `[Preview Mode] Đã mô phỏng lệnh "${displayLabel}". Mở trong After Effects để chạy thật.`
         };
 
         const res = await runInAE(jsxCode, { previewMock: previewFallback });
@@ -172,103 +166,11 @@ async function executeTool(tool, params, buttonEl) {
     } finally {
         if (buttonEl) {
             buttonEl.disabled = false;
-            setTimeout(() => buttonEl.classList.remove("triggered"), 130);
+            setTimeout(() => buttonEl.classList.remove("triggered"), 140);
         }
     }
 }
 
-/**
- * Mở hộp thoại tùy chỉnh thông số ngay trên giao diện Web cho 10 công cụ nâng cao
- */
-function openConfigModal(tool, buttonEl) {
-    const cfg = tool.config;
-    if (!cfg) return;
-
-    const prevValues = savedToolParams.get(tool.id) || {};
-    dom.modalTitle.textContent = cfg.title || tool.title;
-    dom.modalSubmit.textContent = cfg.submitLabel || "Áp dụng";
-    dom.modalFields.innerHTML = "";
-
-    let firstFocusable = null;
-
-    for (const field of cfg.fields) {
-        const val = prevValues[field.name] !== undefined ? prevValues[field.name] : field.defaultValue;
-        const fieldId = `cfg_${tool.id}_${field.name}`;
-
-        const wrapper = document.createElement("div");
-        wrapper.className = `form-field ${field.type === "checkbox" ? "form-field--checkbox" : ""}`.trim();
-
-        const label = document.createElement("label");
-        label.className = "field-label";
-        label.htmlFor = fieldId;
-        label.textContent = field.label;
-
-        let inputEl;
-
-        if (field.type === "select") {
-            inputEl = document.createElement("select");
-            inputEl.className = "field-select";
-            for (const opt of field.options || []) {
-                const optionEl = document.createElement("option");
-                optionEl.value = opt.value;
-                optionEl.textContent = opt.label;
-                if (String(opt.value) === String(val)) {
-                    optionEl.selected = true;
-                }
-                inputEl.appendChild(optionEl);
-            }
-        } else if (field.type === "checkbox") {
-            inputEl = document.createElement("input");
-            inputEl.type = "checkbox";
-            inputEl.className = "field-checkbox";
-            inputEl.checked = Boolean(val);
-        } else {
-            inputEl = document.createElement("input");
-            inputEl.type = field.type === "number" ? "number" : "text";
-            inputEl.className = "field-input";
-            inputEl.value = val ?? "";
-            if (field.placeholder) inputEl.placeholder = field.placeholder;
-            if (field.min !== undefined) inputEl.min = String(field.min);
-            if (field.max !== undefined) inputEl.max = String(field.max);
-            if (field.step !== undefined) inputEl.step = String(field.step);
-        }
-
-        inputEl.id = fieldId;
-        inputEl.name = field.name;
-
-        if (field.type === "checkbox") {
-            wrapper.appendChild(inputEl);
-            wrapper.appendChild(label);
-        } else {
-            wrapper.appendChild(label);
-            wrapper.appendChild(inputEl);
-        }
-
-        dom.modalFields.appendChild(wrapper);
-        if (!firstFocusable) firstFocusable = inputEl;
-    }
-
-    activeModalState = { tool, buttonEl };
-    dom.configModal.classList.add("open");
-
-    if (firstFocusable) {
-        setTimeout(() => {
-            firstFocusable.focus();
-            if (typeof firstFocusable.select === "function" && firstFocusable.type !== "checkbox") {
-                firstFocusable.select();
-            }
-        }, 20);
-    }
-}
-
-function closeConfigModal() {
-    dom.configModal.classList.remove("open");
-    activeModalState = null;
-}
-
-/**
- * Render toàn bộ nhóm công cụ (KEYFAST + Sheet 1 + Sheet 2 + Sheet 3)
- */
 function renderAllGroups() {
     dom.groupsRoot.innerHTML = "";
 
@@ -280,13 +182,10 @@ function renderAllGroups() {
         const header = document.createElement("div");
         header.className = "group-header";
         header.innerHTML = `
-            <span class="group-icon" aria-hidden="true"></span>
-            <span class="group-title"></span>
+            <span class="group-eyebrow"></span>
             <span class="group-sub"></span>
-            <div class="group-divider"></div>
         `;
-        header.querySelector(".group-icon").textContent = group.icon;
-        header.querySelector(".group-title").textContent = group.title;
+        header.querySelector(".group-eyebrow").textContent = group.eyebrow;
         header.querySelector(".group-sub").textContent = group.subtitle || "";
 
         const grid = document.createElement("div");
@@ -298,7 +197,6 @@ function renderAllGroups() {
             btn.id = tool.id;
             btn.title = tool.tooltip || tool.title;
 
-            // Dữ liệu phục vụ tìm kiếm không dấu cực nhanh
             btn.dataset.search = normalizeSearchText(
                 `${tool.shortLabel || ""} ${tool.title || ""} ${tool.tooltip || ""} ${tool.keywords || ""}`
             );
@@ -317,10 +215,11 @@ function renderAllGroups() {
                 btn.appendChild(sym);
                 btn.appendChild(lbl);
 
-                if (tool.config) {
+                if (tool.hasPalette) {
                     const dot = document.createElement("span");
                     dot.className = "cfg-dot";
-                    dot.textContent = "⋯";
+                    dot.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4"/><path d="M13 3L7.5 8.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1H6.5"/></svg>`;
+                    dot.title = "Mở bảng Setting nổi ngoài Dock Panel";
                     btn.appendChild(dot);
                 }
             } else {
@@ -331,22 +230,16 @@ function renderAllGroups() {
                 txt.textContent = tool.title;
                 btn.appendChild(txt);
 
-                if (tool.config) {
+                if (tool.hasPalette) {
                     const dot = document.createElement("span");
                     dot.className = "cfg-dot";
-                    dot.textContent = "⚙";
+                    dot.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4"/><path d="M13 3L7.5 8.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1H6.5"/></svg>`;
+                    dot.title = "Mở bảng Setting nổi ngoài Dock Panel";
                     btn.appendChild(dot);
                 }
             }
 
-            btn.addEventListener("click", () => {
-                if (tool.config) {
-                    openConfigModal(tool, btn);
-                } else {
-                    executeTool(tool, {}, btn);
-                }
-            });
-
+            btn.addEventListener("click", () => executeTool(tool, btn));
             grid.appendChild(btn);
         }
 
@@ -356,9 +249,6 @@ function renderAllGroups() {
     }
 }
 
-/**
- * Lọc tìm kiếm thời gian thực trên tất cả các nhóm nút
- */
 function filterTools(rawQuery) {
     const query = normalizeSearchText(rawQuery).trim();
     dom.btnClearSearch.classList.toggle("visible", rawQuery.length > 0);
@@ -382,7 +272,6 @@ function filterTools(rawQuery) {
 }
 
 function bindEvents() {
-    // Tìm kiếm
     dom.searchInput.addEventListener("input", (e) => {
         filterTools(e.target.value);
     });
@@ -400,11 +289,10 @@ function bindEvents() {
         dom.searchInput.focus();
     });
 
-    // Nút đọc nhanh thông tin Comp trên thanh Header
     dom.btnQuickComp.addEventListener("click", () => {
         const compInfoTool = ALL_TOOLS.find((t) => t.id === "s3-comp-info");
         if (compInfoTool) {
-            executeTool(compInfoTool, {}, dom.btnQuickComp);
+            executeTool(compInfoTool, dom.btnQuickComp);
         }
     });
 
@@ -412,7 +300,6 @@ function bindEvents() {
         dom.compCard.classList.remove("visible");
     });
 
-    // Ngăn kéo Log & JSX Inspector
     dom.btnToggleConsole.addEventListener("click", () => {
         dom.consoleDrawer.classList.toggle("open");
     });
@@ -430,57 +317,16 @@ function bindEvents() {
         dom.logList.innerHTML = "";
         appendLog("Đã làm sạch nhật ký.", getBridgeMode() === "ae" ? "info" : "preview");
     });
-
-    // Hộp thoại cấu hình thông số
-    dom.btnModalClose.addEventListener("click", closeConfigModal);
-    dom.btnModalCancel.addEventListener("click", closeConfigModal);
-
-    dom.configModal.addEventListener("click", (e) => {
-        if (e.target === dom.configModal) {
-            closeConfigModal();
-        }
-    });
-
-    window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && dom.configModal.classList.contains("open")) {
-            closeConfigModal();
-        }
-    });
-
-    dom.configForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!activeModalState) return;
-
-        const { tool, buttonEl } = activeModalState;
-        const params = {};
-
-        for (const field of tool.config.fields) {
-            const el = dom.configForm.elements.namedItem(field.name);
-            if (!el) continue;
-            if (field.type === "checkbox") {
-                params[field.name] = el.checked;
-            } else if (field.type === "number") {
-                params[field.name] = parseFloat(el.value);
-            } else {
-                params[field.name] = el.value;
-            }
-        }
-
-        savedToolParams.set(tool.id, params);
-        closeConfigModal();
-        executeTool(tool, params, buttonEl);
-    });
 }
 
-// Khởi chạy
 renderAllGroups();
 bindEvents();
 
 initAEBridge((mode) => {
     updateEnvironmentBadge(mode);
     if (mode === "ae") {
-        appendLog("Đã kết nối thành công với Adobe After Effects CEP.", "success");
+        appendLog("QUICK FORM SUITE đã kết nối với Adobe After Effects CEP.", "success");
     } else if (mode === "preview") {
-        appendLog("Đang chạy ở Preview Mode trên trình duyệt (bấm thử mọi nút để kiểm tra UI & xem JSX).", "preview");
+        appendLog("QUICK FORM SUITE đang chạy ở Preview Mode trên trình duyệt.", "preview");
     }
 });

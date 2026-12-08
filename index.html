@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NguyenDai Motion — AE 2026 Toolkit</title>
-    <meta name="description" content="Bộ công cụ tăng tốc Motion Graphics cho Adobe After Effects (DAI MOTION v2.0) — cập nhật trực tuyến qua GitHub Pages." />
+    <title>QUICK FORM SUITE — After Effects 2026</title>
+    <meta name="description" content="QUICK FORM SUITE — Bộ công cụ sáng tạo Motion Graphics chuyên nghiệp cho Adobe After Effects 2026." />
+    <link rel="icon" type="image/svg+xml" href="./QuickForm-icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -12,27 +13,43 @@
 </head>
 <body>
     <div class="app-shell">
-        <!-- Header cố định: Thương hiệu + Đọc nhanh Comp + Trạng thái kết nối + Tìm kiếm -->
+        <!-- Topbar chuẩn QuickForm Brand OS -->
         <header class="top-header">
             <div class="header-row">
-                <div class="brand">
-                    <span class="brand-bolt" aria-hidden="true">⚡</span>
-                    <h1 class="brand-title">DAI<span class="thin">MOTION</span></h1>
+                <div class="brand-lockup">
+                    <!-- Biểu tượng 4 cánh giao nhau chuẩn QuickForm Masterbrand (24px, giữ nguyên tỉ lệ 1:1) -->
+                    <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="qf-bg" x2="0" y2="1">
+                                <stop stop-color="#152A22" />
+                                <stop offset="1" stop-color="#091310" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="8" y="8" width="240" height="240" rx="57" fill="url(#qf-bg)" stroke="#34D399" stroke-width="7" />
+                        <circle cx="100" cy="100" r="43" fill="#49CE99" opacity=".92" />
+                        <circle cx="156" cy="100" r="43" fill="#49CE99" opacity=".86" />
+                        <circle cx="100" cy="156" r="43" fill="#16945F" opacity=".92" />
+                        <circle cx="156" cy="156" r="43" fill="#16945F" opacity=".86" />
+                    </svg>
+                    <div class="brand-wordmark">
+                        <h1 class="brand-name">QUICK FORM</h1>
+                        <span class="brand-sub">SUITE</span>
+                    </div>
                 </div>
 
                 <div class="header-controls">
                     <button
                         id="btn-quick-comp"
-                        class="icon-pill-btn"
+                        class="qf-secondary-pill"
                         type="button"
                         title="Lấy thông tin Composition hiện tại (Tên, Độ phân giải, FPS)"
                     >
                         <span>Comp</span>
                     </button>
 
-                    <div id="env-pill" class="env-pill" data-mode="checking" role="status" title="Trạng thái kết nối với After Effects CEP">
-                        <span class="env-led"></span>
-                        <span id="env-text">...</span>
+                    <div id="env-pill" class="status-pill" data-mode="checking" role="status" title="Trạng thái kết nối với After Effects CEP">
+                        <span id="env-icon">i</span>
+                        <span id="env-text">Checking</span>
                     </div>
                 </div>
             </div>
@@ -54,7 +71,7 @@
             </div>
         </header>
 
-        <!-- Thẻ hiển thị thông tin Active Composition (mở khi bấm Comp / Info Comp) -->
+        <!-- Thẻ hiển thị thông tin Active Composition -->
         <section id="comp-card" class="comp-card" aria-label="Thông tin Composition hiện tại">
             <div class="comp-card-top">
                 <span id="comp-name" class="comp-card-name">—</span>
@@ -82,16 +99,16 @@
 
         <!-- Vùng cuộn chứa toàn bộ các nhóm KEYFAST, Sheet 1, Sheet 2, Sheet 3 -->
         <main id="tools-workspace" class="tools-scroll">
-            <div id="groups-root"></div>
+            <div id="groups-root" style="display:flex;flex-direction:column;gap:10px;"></div>
             <div id="empty-search" class="empty-search">
                 Không tìm thấy lệnh nào khớp từ khóa.
             </div>
         </main>
 
-        <!-- Ngăn kéo Nhật ký Log AE & Xem mã JSX (Bấm thanh trạng thái dưới cùng để bật/tắt) -->
+        <!-- Ngăn kéo Nhật ký Log AE & Xem mã JSX -->
         <section id="console-drawer" class="console-drawer" aria-label="Nhật ký phản hồi After Effects">
             <div class="console-toolbar">
-                <span class="console-title">Nhật ký AE • © Đại Nguyễn v2.0</span>
+                <span class="console-title">QUICK FORM SUITE • AE LOG</span>
                 <div class="console-actions">
                     <button id="btn-toggle-jsx" class="mini-action" type="button" title="Xem mã ExtendScript vừa gửi">JSX</button>
                     <button id="btn-clear-log" class="mini-action" type="button" title="Xóa lịch sử log">Xóa</button>
@@ -102,29 +119,14 @@
             <pre id="jsx-preview-box" class="jsx-preview-box">// Chưa có lệnh JSX nào được gửi</pre>
         </section>
 
-        <!-- Thanh trạng thái đáy (đã chừa góc phải cho nút ↻ Update của vỏ CEP) -->
+        <!-- Thanh trạng thái đáy -->
         <footer id="bottom-bar" class="bottom-bar" data-state="idle">
             <button id="btn-toggle-console" class="status-trigger" type="button" title="Bấm để mở / đóng Nhật ký AE &amp; Debug">
-                <span class="status-dot"></span>
+                <span id="status-icon" class="status-icon">i</span>
                 <span id="status-msg" class="status-msg">Sẵn sàng</span>
                 <span class="log-toggle-tag">Log</span>
             </button>
         </footer>
-
-        <!-- Modal nhập thông số cho các công cụ có tùy chọn (Lật, Mask, Chớp, Bounce, Đồng hồ, Đếm số...) -->
-        <div id="config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <form id="config-form" class="modal-card">
-                <div class="modal-header">
-                    <h2 id="modal-title" class="modal-title">Tùy chọn công cụ</h2>
-                    <button id="btn-modal-close" class="modal-close" type="button" aria-label="Đóng">×</button>
-                </div>
-                <div id="modal-fields" class="modal-body"></div>
-                <div class="modal-footer">
-                    <button id="btn-modal-cancel" class="btn-modal btn-modal--cancel" type="button">Hủy</button>
-                    <button id="btn-modal-submit" class="btn-modal btn-modal--submit" type="submit">Áp dụng</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <script type="module" src="./app.js"></script>

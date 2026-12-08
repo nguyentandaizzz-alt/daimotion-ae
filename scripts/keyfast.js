@@ -4,7 +4,7 @@
  * lỗi Lật Layer đang có keyframe, lỗi xóa nhầm hình vẽ Shape Layer khi Reset...) đã được xử lý triệt để.
  */
 
-import { buildSafeJsx } from "./helpers.js";
+import { buildSafeJsx, buildFloatingPaletteJsx } from "./helpers.js";
 
 /**
  * Tạo JSX dịch chuyển 500px theo trục X hoặc Y về vị trí gốc (Easy Ease 80/80, hỗ trợ cả Separate Dimensions & 3D)
@@ -156,7 +156,7 @@ export const KEYFAST_TOOLS = [
         shortLabel: "Lên",
         title: "Bay Lên (+500px → Gốc)",
         keywords: "len up move dich chuyen tren duoi Lên.jsx",
-        buildJsx: () => buildMove500Jsx("DAI MOTION: Bay Lên 500px", "Đã tạo key bay Lên 500px", 0, 500)
+        buildJsx: () => buildMove500Jsx("QUICK FORM SUITE: Bay Lên 500px", "Đã tạo key bay Lên 500px", 0, 500)
     },
     {
         id: "kf-down",
@@ -164,7 +164,7 @@ export const KEYFAST_TOOLS = [
         shortLabel: "Xuống",
         title: "Bay Xuống (-500px → Gốc)",
         keywords: "xuong down move dich chuyen duoi len Xuống.jsx",
-        buildJsx: () => buildMove500Jsx("DAI MOTION: Bay Xuống 500px", "Đã tạo key bay Xuống 500px", 0, -500)
+        buildJsx: () => buildMove500Jsx("QUICK FORM SUITE: Bay Xuống 500px", "Đã tạo key bay Xuống 500px", 0, -500)
     },
     {
         id: "kf-left",
@@ -172,7 +172,7 @@ export const KEYFAST_TOOLS = [
         shortLabel: "Trái",
         title: "Qua Trái (+500px → Gốc)",
         keywords: "qua trai left move dich chuyen phai trai Qua trái.jsx",
-        buildJsx: () => buildMove500Jsx("DAI MOTION: Qua Trái 500px", "Đã tạo key bay Qua Trái 500px", 500, 0)
+        buildJsx: () => buildMove500Jsx("QUICK FORM SUITE: Qua Trái 500px", "Đã tạo key bay Qua Trái 500px", 500, 0)
     },
     {
         id: "kf-right",
@@ -180,7 +180,7 @@ export const KEYFAST_TOOLS = [
         shortLabel: "Phải",
         title: "Qua Phải (-500px → Gốc)",
         keywords: "qua phai right move dich chuyen trai phai Qua phải.jsx",
-        buildJsx: () => buildMove500Jsx("DAI MOTION: Qua Phải 500px", "Đã tạo key bay Qua Phải 500px", -500, 0)
+        buildJsx: () => buildMove500Jsx("QUICK FORM SUITE: Qua Phải 500px", "Đã tạo key bay Qua Phải 500px", -500, 0)
     },
 
     // --- HÀNG 2: PHÓNG / THU & HIỆN / ẨN ---
@@ -192,7 +192,7 @@ export const KEYFAST_TOOLS = [
         keywords: "phong to scale in zoom Phóng to.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Phóng To (0 → Auto 100%)",
+                "QUICK FORM SUITE: Phóng To (0 → Auto 100%)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở hoặc chọn một Composition trước!");
@@ -237,7 +237,7 @@ export const KEYFAST_TOOLS = [
         keywords: "thu nho scale out shrink Thu nhỏ.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Thu Nhỏ (Scale → 0%)",
+                "QUICK FORM SUITE: Thu Nhỏ (Scale → 0%)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở hoặc chọn một Composition trước!");
@@ -281,7 +281,7 @@ export const KEYFAST_TOOLS = [
         keywords: "hien opacity fade in show Hiện.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Hiện Opacity (0 → 100%)",
+                "QUICK FORM SUITE: Hiện Opacity (0 → 100%)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở hoặc chọn một Composition trước!");
@@ -315,7 +315,7 @@ export const KEYFAST_TOOLS = [
         keywords: "an opacity fade out hide Ẩn.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Ẩn Opacity (→ 0%)",
+                "QUICK FORM SUITE: Ẩn Opacity (→ 0%)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở hoặc chọn một Composition trước!");
@@ -351,7 +351,7 @@ export const KEYFAST_TOOLS = [
         shortLabel: "Xoay L",
         title: "Xoay Trái -180° (Easy Ease 80/80)",
         keywords: "xoay trai rotate left ccw -180 xoay trái.jsx",
-        buildJsx: () => buildRotate180Jsx("DAI MOTION: Xoay Trái -180°", "Đã xoay Trái -180° (Easy 80/80)", -180)
+        buildJsx: () => buildRotate180Jsx("QUICK FORM SUITE: Xoay Trái -180°", "Đã xoay Trái -180° (Easy 80/80)", -180)
     },
     {
         id: "kf-rot-right",
@@ -359,7 +359,7 @@ export const KEYFAST_TOOLS = [
         shortLabel: "Xoay R",
         title: "Xoay Phải +180° (Easy Ease 80/80)",
         keywords: "xoay phai rotate right cw +180 xoay phải.jsx",
-        buildJsx: () => buildRotate180Jsx("DAI MOTION: Xoay Phải +180°", "Đã xoay Phải +180° (Easy 80/80)", 180)
+        buildJsx: () => buildRotate180Jsx("QUICK FORM SUITE: Xoay Phải +180°", "Đã xoay Phải +180° (Easy 80/80)", 180)
     },
     {
         id: "kf-trim-in",
@@ -387,7 +387,7 @@ export const KEYFAST_TOOLS = [
         keywords: "gian trai stagger offset bottom Giản trái.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Giãn Layer Từ Dưới Lên (3f)",
+                "QUICK FORM SUITE: Giãn Layer Từ Dưới Lên (3f)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn một Composition!");
@@ -421,7 +421,7 @@ export const KEYFAST_TOOLS = [
         keywords: "gian phai stagger offset top giãn phải.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Giãn Layer Từ Trên Xuống (3f)",
+                "QUICK FORM SUITE: Giãn Layer Từ Trên Xuống (3f)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn một Composition!");
@@ -454,7 +454,7 @@ export const KEYFAST_TOOLS = [
         keywords: "copy key curve random easy ease keyframe Copy Key.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Random Easy Ease (10 Patterns)",
+                "QUICK FORM SUITE: Random Easy Ease (10 Patterns)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn một Composition!");
@@ -527,7 +527,7 @@ export const KEYFAST_TOOLS = [
         keywords: "dao nguoc time reverse layer đảo ngược time.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Reverse Layer Time",
+                "QUICK FORM SUITE: Reverse Layer Time",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở Composition và chọn layer!");
@@ -555,7 +555,7 @@ export const KEYFAST_TOOLS = [
         variant: "warn",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Xóa Toàn Bộ Keyframe",
+                "QUICK FORM SUITE: Xóa Toàn Bộ Keyframe",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn một Composition!");
@@ -600,7 +600,7 @@ export const KEYFAST_TOOLS = [
         variant: "warn",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Xóa Toàn Bộ Expression",
+                "QUICK FORM SUITE: Xóa Toàn Bộ Expression",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở Composition và chọn layer!");
@@ -637,63 +637,70 @@ export const KEYFAST_TOOLS = [
         id: "kf-flip-layer",
         symbol: "⇋",
         shortLabel: "Lật",
-        title: "Lật Layer (Ngang / Dọc / Cả hai — hỗ trợ cả Layer đang có Keyframe)",
+        title: "Mở bảng Lật Layer nổi (Ngang / Dọc / Cả hai — giữ mở liên tục ngoài Dock Panel)",
         keywords: "lat layer flip horizontal vertical mirror Lật_Layer.jsx",
-        config: {
-            title: "Lật Layer (Flip Scale)",
-            submitLabel: "Lật Layer ngay",
-            fields: [
-                {
-                    name: "axis",
-                    label: "Kiểu lật",
-                    type: "select",
-                    defaultValue: "h",
-                    options: [
-                        { value: "h", label: "↔ Lật Ngang (Flip Horizontal)" },
-                        { value: "v", label: "↕ Lật Dọc (Flip Vertical)" },
-                        { value: "both", label: "⤡ Lật Cả Hai (Flip Both X & Y)" }
-                    ]
-                }
-            ]
-        },
-        buildJsx: (params = { axis: "h" }) => {
-            const flipX = params.axis === "h" || params.axis === "both" ? -1 : 1;
-            const flipY = params.axis === "v" || params.axis === "both" ? -1 : 1;
-            const modeLabel =
-                params.axis === "v" ? "Dọc" : params.axis === "both" ? "Ngang & Dọc" : "Ngang";
-
-            return buildSafeJsx(
-                `DAI MOTION: Lật Layer (${modeLabel})`,
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "flip_layer",
+                "⇋ Flip Layer Tool — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng chọn một Composition!");
+                var titleTxt = win.add("statictext", undefined, "Chọn Layer và bấm kiểu lật (Cửa sổ luôn giữ mở):");
 
-                var sel = comp.selectedLayers;
-                if (!sel || sel.length === 0) return errJson("Hãy chọn ít nhất 1 layer để lật!");
+                var btnGrp = win.add("group");
+                btnGrp.orientation = "column";
+                btnGrp.alignChildren = ["fill", "top"];
+                btnGrp.spacing = 6;
 
-                var count = 0;
-                for (var i = 0; i < sel.length; i++) {
-                    var tf = sel[i].property("ADBE Transform Group");
-                    var s = tf ? tf.property("ADBE Scale") : null;
-                    if (!s) continue;
+                var btnH = btnGrp.add("button", undefined, "↔ Flip Horizontal (Lật Ngang)");
+                var btnV = btnGrp.add("button", undefined, "↕ Flip Vertical (Lật Dọc)");
+                var btnB = btnGrp.add("button", undefined, "⤡ Flip Both (Lật Ngang & Dọc)");
+                btnH.preferredSize.height = 28;
+                btnV.preferredSize.height = 28;
+                btnB.preferredSize.height = 28;
 
-                    var v = s.valueAtTime(comp.time, false);
-                    var nextVal = (v.length > 2)
-                        ? [v[0] * (${flipX}), v[1] * (${flipY}), v[2]]
-                        : [v[0] * (${flipX}), v[1] * (${flipY})];
+                var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 
-                    if (s.numKeys > 0) {
-                        s.setValueAtTime(comp.time, nextVal);
-                    } else {
-                        s.setValue(nextVal);
+                function applyFlip(fx, fy, modeName) {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Vui lòng mở hoặc chọn một Composition!");
+                        return;
                     }
-                    count++;
+                    var sel = comp.selectedLayers;
+                    if (!sel || sel.length === 0) {
+                        alert("⚠️ Hãy chọn ít nhất 1 layer trên Timeline!");
+                        return;
+                    }
+
+                    runWithUndo("QUICK FORM SUITE: Lật Layer (" + modeName + ")", function () {
+                        var count = 0;
+                        for (var i = 0; i < sel.length; i++) {
+                            var tf = sel[i].property("ADBE Transform Group");
+                            var s = tf ? tf.property("ADBE Scale") : null;
+                            if (!s) continue;
+
+                            var v = s.valueAtTime(comp.time, false);
+                            var nextVal = (v.length > 2)
+                                ? [v[0] * fx, v[1] * fy, v[2]]
+                                : [v[0] * fx, v[1] * fy];
+
+                            if (s.numKeys > 0) {
+                                s.setValueAtTime(comp.time, nextVal);
+                            } else {
+                                s.setValue(nextVal);
+                            }
+                            count++;
+                        }
+                        statusLbl.text = "✅ Đã lật " + modeName + " cho " + count + " layer.";
+                    });
                 }
 
-                return okJson("Đã lật ${modeLabel} cho " + count + " layer.");
+                btnH.onClick = function () { applyFlip(-1, 1, "Ngang"); };
+                btnV.onClick = function () { applyFlip(1, -1, "Dọc"); };
+                btnB.onClick = function () { applyFlip(-1, -1, "Cả Hai"); };
                 `
-            );
-        }
+            )
     },
     {
         id: "kf-reset-layer",
@@ -704,7 +711,7 @@ export const KEYFAST_TOOLS = [
         variant: "warn",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Ultra Clean Reset Layers",
+                "QUICK FORM SUITE: Ultra Clean Reset Layers",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở một Composition!");

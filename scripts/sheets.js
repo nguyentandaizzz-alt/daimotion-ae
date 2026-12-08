@@ -1,9 +1,13 @@
 /**
  * scripts/sheets.js — Toàn bộ công cụ thuộc Sheet 1, Sheet 2 và Sheet 3 của NguyenDai Motion - AE,
  * kèm 2 công cụ kiểm tra kết nối (Info Comp & Text Test).
+ *
+ * Tất cả các công cụ có bảng Setting thông số (Mask hướng, Chóp 'T', Bounce Key End, RUN Layer,
+ * Double Comp, Dài Comp, Đồng hồ, Đếm số, Crop Full) đều mở bằng cửa sổ ScriptUI nổi độc lập
+ * (`new Window("palette", ...)`) ngoài Dock Panel và LUÔN GIỮ MỞ sau khi bấm Chạy giống bản Local.
  */
 
-import { buildSafeJsx, jsxStr, JSX_CORE_HELPERS } from "./helpers.js";
+import { buildSafeJsx, buildFloatingPaletteJsx } from "./helpers.js";
 
 // ============================================================================
 // SHEET 1: MOTION, MASK, 3D & AUDIO (9 TOOLS)
@@ -16,7 +20,7 @@ export const SHEET_1_TOOLS = [
         keywords: "scale loop out dao dong 5. Scale LoopOut.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Scale Oscillation 100-105%",
+                "QUICK FORM SUITE: Scale Oscillation 100-105%",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở hoặc chọn một Composition!");
@@ -50,116 +54,120 @@ export const SHEET_1_TOOLS = [
     {
         id: "s1-mask-dir",
         title: "Mask hướng",
-        tooltip: "Tạo Mask mở theo 4 hướng có Feather mềm (hỗ trợ cả Ảnh, Precomp, Text & Shape)",
+        tooltip: "Mở bảng Mask 4 Hướng nổi (hỗ trợ cả Ảnh, Precomp, Text & Shape — cửa sổ luôn giữ mở)",
         keywords: "mask 4 huong wipe reveal mask_4huong.jsx",
-        config: {
-            title: "Tạo Mask Mở 4 Hướng",
-            submitLabel: "Tạo Mask",
-            fields: [
-                {
-                    name: "direction",
-                    label: "Hướng mở Mask",
-                    type: "select",
-                    defaultValue: "0",
-                    options: [
-                        { value: "0", label: "→ Trái sang Phải" },
-                        { value: "1", label: "← Phải sang Trái" },
-                        { value: "2", label: "↓ Trên xuống Dưới" },
-                        { value: "3", label: "↑ Dưới lên Trên" }
-                    ]
-                },
-                {
-                    name: "duration",
-                    label: "Thời gian mở (giây)",
-                    type: "number",
-                    defaultValue: 1.5,
-                    min: 0.1,
-                    max: 30,
-                    step: 0.1
-                },
-                {
-                    name: "feather",
-                    label: "Độ mềm viền (Feather px)",
-                    type: "number",
-                    defaultValue: 10,
-                    min: 0,
-                    max: 500,
-                    step: 1
-                }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const dir = parseInt(params.direction ?? 0, 10) || 0;
-            const dur = Math.max(0.05, parseFloat(params.duration) || 1.5);
-            const feather = Math.max(0, parseFloat(params.feather ?? 10));
-
-            return buildSafeJsx(
-                "DAI MOTION: Tạo Mask 4 Hướng",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "mask_4huong",
+                "Mask Direction Panel — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng chọn một Composition!");
+                var rowDir = win.add("group");
+                rowDir.orientation = "row";
+                rowDir.alignChildren = ["left", "center"];
+                rowDir.spacing = 8;
+                var lblDir = rowDir.add("statictext", undefined, "Hướng mở Mask:");
+                lblDir.preferredSize.width = 115;
+                var dropDir = rowDir.add("dropdownlist", undefined, [
+                    "Trái → Phải",
+                    "Phải → Trái",
+                    "Trên → Dưới",
+                    "Dưới → Trên"
+                ]);
+                dropDir.selection = 0;
+                dropDir.preferredSize.width = 140;
 
-                var sel = comp.selectedLayers;
-                if (!sel || sel.length === 0) return errJson("Hãy chọn ít nhất 1 layer để tạo Mask!");
+                var timeInput = addInputRow(win, "Thời gian mở (giây):", "2", 115, 10);
+                var featherInput = addInputRow(win, "Độ mềm (Feather px):", "10", 115, 10);
 
-                var dir = ${dir};
-                var dur = ${dur};
-                var featherVal = ${feather};
-                var count = 0;
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.alignment = "fill";
+                btnRow.spacing = 8;
+                var btnApply = btnRow.add("button", undefined, "Tạo Mask cho Layer(s)");
+                btnApply.preferredSize = [180, 28];
+                var btnClose = btnRow.add("button", undefined, "Đóng");
+                btnClose.preferredSize = [70, 28];
 
-                for (var l = 0; l < sel.length; l++) {
-                    var layer = sel[l];
-                    try {
-                        var maskGroup = layer.property("ADBE Mask Parade");
-                        if (!maskGroup) continue;
+                var statusLbl = win.add("statictext", undefined, "Sẵn sàng (cửa sổ giữ mở để dùng liên tục).");
 
-                        var x0 = 0, y0 = 0, x1 = layer.width, y1 = layer.height;
-                        if (layer instanceof TextLayer || layer instanceof ShapeLayer) {
-                            var r = layer.sourceRectAtTime(comp.time, false);
-                            var pad = Math.max(12, featherVal);
-                            x0 = r.left - pad;
-                            y0 = r.top - pad;
-                            x1 = r.left + r.width + pad;
-                            y1 = r.top + r.height + pad;
+                btnClose.onClick = function () { win.close(); };
+
+                btnApply.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Vui lòng chọn một Composition!");
+                        return;
+                    }
+                    var sel = comp.selectedLayers;
+                    if (!sel || sel.length === 0) {
+                        alert("⚠️ Hãy chọn ít nhất 1 layer trên Timeline!");
+                        return;
+                    }
+
+                    var dur = Math.max(0.05, parseNum(timeInput.text, 2));
+                    var featherVal = Math.max(0, parseNum(featherInput.text, 10));
+                    var dir = dropDir.selection ? dropDir.selection.index : 0;
+
+                    runWithUndo("QUICK FORM SUITE: Tạo Mask 4 Hướng", function () {
+                        var count = 0;
+                        for (var l = 0; l < sel.length; l++) {
+                            var layer = sel[l];
+                            try {
+                                var maskGroup = layer.property("ADBE Mask Parade");
+                                if (!maskGroup) continue;
+
+                                var x0 = 0, y0 = 0, x1 = layer.width, y1 = layer.height;
+                                if ((layer instanceof TextLayer) || (layer instanceof ShapeLayer)) {
+                                    var r = layer.sourceRectAtTime(comp.time, false);
+                                    var pad = Math.max(12, featherVal);
+                                    x0 = r.left - pad;
+                                    y0 = r.top - pad;
+                                    x1 = r.left + r.width + pad;
+                                    y1 = r.top + r.height + pad;
+                                }
+
+                                var mask = maskGroup.addProperty("ADBE Mask Atom");
+                                mask.property("ADBE Mask Feather").setValue([featherVal, featherVal]);
+
+                                var fullShape = new Shape();
+                                fullShape.vertices = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+                                fullShape.closed = true;
+
+                                var startShape = new Shape();
+                                startShape.closed = true;
+                                if (dir === 0) {
+                                    startShape.vertices = [[x0, y0], [x0, y0], [x0, y1], [x0, y1]];
+                                } else if (dir === 1) {
+                                    startShape.vertices = [[x1, y0], [x1, y0], [x1, y1], [x1, y1]];
+                                } else if (dir === 2) {
+                                    startShape.vertices = [[x0, y0], [x1, y0], [x1, y0], [x0, y0]];
+                                } else {
+                                    startShape.vertices = [[x0, y1], [x1, y1], [x1, y1], [x0, y1]];
+                                }
+
+                                var maskPath = mask.property("ADBE Mask Shape");
+                                var t1 = comp.time;
+                                var t2 = t1 + dur;
+
+                                maskPath.setValueAtTime(t1, startShape);
+                                maskPath.setValueAtTime(t2, fullShape);
+
+                                setKeyEaseSafe(maskPath, findKeyAtTime(maskPath, t1, comp.frameDuration), 75, 75);
+                                setKeyEaseSafe(maskPath, findKeyAtTime(maskPath, t2, comp.frameDuration), 75, 75);
+                                count++;
+                            } catch (eMask) {}
                         }
 
-                        var mask = maskGroup.addProperty("ADBE Mask Atom");
-                        mask.property("ADBE Mask Feather").setValue([featherVal, featherVal]);
-
-                        var fullShape = new Shape();
-                        fullShape.vertices = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-                        fullShape.closed = true;
-
-                        var startShape = new Shape();
-                        startShape.closed = true;
-                        if (dir === 0) {
-                            startShape.vertices = [[x0, y0], [x0, y0], [x0, y1], [x0, y1]];
-                        } else if (dir === 1) {
-                            startShape.vertices = [[x1, y0], [x1, y0], [x1, y1], [x1, y1]];
-                        } else if (dir === 2) {
-                            startShape.vertices = [[x0, y0], [x1, y0], [x1, y0], [x0, y0]];
+                        if (count === 0) {
+                            alert("⚠️ Không thể tạo Mask trên loại layer đang chọn (Null/Audio/Camera)!");
                         } else {
-                            startShape.vertices = [[x0, y1], [x1, y1], [x1, y1], [x0, y1]];
+                            statusLbl.text = "✅ Đã tạo Mask (" + dur + "s) cho " + count + " layer.";
                         }
-
-                        var maskPath = mask.property("ADBE Mask Shape");
-                        var t1 = comp.time;
-                        var t2 = t1 + dur;
-
-                        maskPath.setValueAtTime(t1, startShape);
-                        maskPath.setValueAtTime(t2, fullShape);
-
-                        setKeyEaseSafe(maskPath, findKeyAtTime(maskPath, t1, comp.frameDuration), 75, 75);
-                        setKeyEaseSafe(maskPath, findKeyAtTime(maskPath, t2, comp.frameDuration), 75, 75);
-                        count++;
-                    } catch (eMask) {}
-                }
-
-                if (count === 0) return errJson("Không thể tạo Mask trên loại layer đang chọn (ví dụ Null/Audio/Camera)!");
-                return okJson("Đã tạo Mask mở theo hướng cho " + count + " layer.");
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s1-3d-all",
@@ -168,7 +176,7 @@ export const SHEET_1_TOOLS = [
         keywords: "3d full comp precomp layer 3D_full_Comp.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Enable 3D All Layers & Precomps",
+                "QUICK FORM SUITE: Enable 3D All Layers & Precomps",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Hãy chọn một Composition trước khi chạy!");
@@ -211,7 +219,7 @@ export const SHEET_1_TOOLS = [
         keywords: "fit new comp crop layer auto crop cpmp.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Auto Crop Selected Layers to New Comp",
+                "QUICK FORM SUITE: Auto Crop Selected Layers to New Comp",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Hãy mở một Composition trước!");
@@ -281,7 +289,7 @@ export const SHEET_1_TOOLS = [
         keywords: "in audio fade am thanh tang Fade In Audio.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Fade In Audio (-45dB → 0dB)",
+                "QUICK FORM SUITE: Fade In Audio (-45dB → 0dB)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn 1 Composition!");
@@ -322,7 +330,7 @@ export const SHEET_1_TOOLS = [
         keywords: "out audio fade am thanh giam tat Fade Out Audio.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Fade Out Audio (→ -45dB)",
+                "QUICK FORM SUITE: Fade Out Audio (→ -45dB)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn 1 Composition!");
@@ -359,65 +367,81 @@ export const SHEET_1_TOOLS = [
     {
         id: "s1-opacity-blink",
         title: "Chóp 'T'",
-        tooltip: "Hiệu ứng Opacity chớp tắt tuần hoàn mềm mại (tùy chỉnh tốc độ & ngưỡng sáng)",
+        tooltip: "Mở bảng Opacity Blink Controller nổi (tùy chỉnh liên tục ngoài Dock Panel)",
         keywords: "chop t opacity blink nhap nhay OPACITY Chóp tắt.jsx",
-        config: {
-            title: "Opacity Chớp Tắt (Blink Loop)",
-            submitLabel: "Gán Chớp Tắt",
-            fields: [
-                { name: "fadeTime", label: "Thời gian Fade (giây)", type: "number", defaultValue: 0.3, min: 0.02, max: 10, step: 0.05 },
-                { name: "pauseTime", label: "Thời gian giữ (giây)", type: "number", defaultValue: 0.2, min: 0, max: 10, step: 0.05 },
-                { name: "lowOpacity", label: "Opacity thấp nhất (%)", type: "number", defaultValue: 20, min: 0, max: 100, step: 5 },
-                { name: "highOpacity", label: "Opacity cao nhất (%)", type: "number", defaultValue: 100, min: 0, max: 100, step: 5 }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const fade = Math.max(0.01, parseFloat(params.fadeTime ?? 0.3));
-            const pause = Math.max(0, parseFloat(params.pauseTime ?? 0.2));
-            const low = Math.max(0, Math.min(100, parseFloat(params.lowOpacity ?? 20)));
-            const high = Math.max(0, Math.min(100, parseFloat(params.highOpacity ?? 100)));
-
-            return buildSafeJsx(
-                "DAI MOTION: Opacity Blink Loop",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "opacity_blink",
+                "Opacity Blink Controller — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng mở một Composition!");
+                var fadeInput = addInputRow(win, "Fade Time (giây):", "0.3", 130, 8);
+                var pauseInput = addInputRow(win, "Pause Time (giây):", "0.2", 130, 8);
+                var lowInput = addInputRow(win, "Low Opacity (%):", "20", 130, 8);
+                var highInput = addInputRow(win, "High Opacity (%):", "100", 130, 8);
 
-                var sel = comp.selectedLayers;
-                if (!sel || sel.length === 0) return errJson("Hãy chọn ít nhất 1 layer để gán Chớp Tắt!");
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var applyBtn = btnRow.add("button", undefined, "Apply Chớp Tắt");
+                applyBtn.preferredSize = [150, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [70, 28];
 
-                var expr =
-                    "var fade = ${fade};\\n" +
-                    "var pause = ${pause};\\n" +
-                    "var low = ${low};\\n" +
-                    "var high = ${high};\\n" +
-                    "var cycle = fade * 2 + pause * 2;\\n" +
-                    "var t = (time - inPoint) % cycle;\\n" +
-                    "if (t < 0) t += cycle;\\n" +
-                    "if (t < fade) {\\n" +
-                    "  linear(t, 0, fade, low, high);\\n" +
-                    "} else if (t < fade + pause) {\\n" +
-                    "  high;\\n" +
-                    "} else if (t < fade * 2 + pause) {\\n" +
-                    "  linear(t, fade + pause, fade * 2 + pause, high, low);\\n" +
-                    "} else {\\n" +
-                    "  low;\\n" +
-                    "}";
+                var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 
-                var count = 0;
-                for (var i = 0; i < sel.length; i++) {
-                    var tf = sel[i].property("ADBE Transform Group");
-                    var op = tf ? tf.property("ADBE Opacity") : null;
-                    if (op && op.canSetExpression) {
-                        op.expression = expr;
-                        count++;
+                closeBtn.onClick = function () { win.close(); };
+
+                applyBtn.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Vui lòng mở một Composition!");
+                        return;
                     }
-                }
+                    var sel = comp.selectedLayers;
+                    if (!sel || sel.length === 0) {
+                        alert("⚠️ Hãy chọn ít nhất 1 layer trên Timeline!");
+                        return;
+                    }
 
-                return okJson("Đã gán Opacity Chớp Tắt (" + ${low} + "% ↔ " + ${high} + "%) cho " + count + " layer.");
+                    var fade = Math.max(0.01, parseNum(fadeInput.text, 0.3));
+                    var pause = Math.max(0, parseNum(pauseInput.text, 0.2));
+                    var low = Math.max(0, Math.min(100, parseNum(lowInput.text, 20)));
+                    var high = Math.max(0, Math.min(100, parseNum(highInput.text, 100)));
+
+                    var expr =
+                        "var fade = " + fade + ";\\n" +
+                        "var pause = " + pause + ";\\n" +
+                        "var low = " + low + ";\\n" +
+                        "var high = " + high + ";\\n" +
+                        "var cycle = fade * 2 + pause * 2;\\n" +
+                        "var t = (time - inPoint) % cycle;\\n" +
+                        "if (t < 0) t += cycle;\\n" +
+                        "if (t < fade) {\\n" +
+                        "  linear(t, 0, fade, low, high);\\n" +
+                        "} else if (t < fade + pause) {\\n" +
+                        "  high;\\n" +
+                        "} else if (t < fade * 2 + pause) {\\n" +
+                        "  linear(t, fade + pause, fade * 2 + pause, high, low);\\n" +
+                        "} else {\\n" +
+                        "  low;\\n" +
+                        "}";
+
+                    runWithUndo("QUICK FORM SUITE: Opacity Blink", function () {
+                        var count = 0;
+                        for (var i = 0; i < sel.length; i++) {
+                            var tf = sel[i].property("ADBE Transform Group");
+                            var op = tf ? tf.property("ADBE Opacity") : null;
+                            if (op && op.canSetExpression) {
+                                op.expression = expr;
+                                count++;
+                            }
+                        }
+                        statusLbl.text = "✅ Đã gán Chớp Tắt (" + low + "% ↔ " + high + "%) cho " + count + " layer.";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s1-super-r",
@@ -426,7 +450,7 @@ export const SHEET_1_TOOLS = [
         keywords: "super r phong to xoay tai tam spin marker phong to xoay tại tâm.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Super R (Marker + Spring Scale + Fast Spin)",
+                "QUICK FORM SUITE: Super R (Marker + Spring Scale + Fast Spin)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn một Composition!");
@@ -495,7 +519,7 @@ export const SHEET_1_TOOLS = [
         keywords: "run comp lac shake wiggle controller null Run Compostion.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Create Comp Shake Controller",
+                "QUICK FORM SUITE: Create Comp Shake Controller",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở một Composition!");
@@ -569,7 +593,7 @@ export const SHEET_2_TOOLS = [
         keywords: "rung chuong alarm xoay rung 5s Xoay rung 5s.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Alarm Loop 5s (Scale + Shake)",
+                "QUICK FORM SUITE: Alarm Loop 5s (Scale + Shake)",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Hãy mở Comp và chọn Layer!");
@@ -650,7 +674,7 @@ export const SHEET_2_TOOLS = [
         keywords: "in glict glitch opacity xuat hien 1. Xuất Hiện Glict Opacity.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Glitch Blink Appear",
+                "QUICK FORM SUITE: Glitch Blink Appear",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng chọn một Composition!");
@@ -692,7 +716,7 @@ export const SHEET_2_TOOLS = [
         keywords: "cc light sweep anh sang quet 2. CC Light Sweep.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Add CC Light Sweep Full Range",
+                "QUICK FORM SUITE: Add CC Light Sweep Full Range",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở một Composition!");
@@ -753,90 +777,105 @@ export const SHEET_2_TOOLS = [
     {
         id: "s2-bounce-end",
         title: "Bounce Key End",
-        tooltip: "Tự động chuyển Keyframe về Linear và gán quán tính bật nảy (Spring/Bounce) ở cuối chuyển động",
+        tooltip: "Mở bảng Spring / Bounce Tool nổi (gán bật nảy cho Keyframe cuối — cửa sổ luôn giữ mở)",
         keywords: "bounce key end bat nhay frame cuoi spring 4. BẬT NHẢY FRAME CUỐI.jsx",
-        config: {
-            title: "Bật Nảy Keyframe Cuối (Inertial Bounce)",
-            submitLabel: "Áp dụng Bounce",
-            fields: [
-                {
-                    name: "target",
-                    label: "Thuộc tính áp dụng",
-                    type: "select",
-                    defaultValue: "Scale",
-                    options: [
-                        { value: "Scale", label: "Scale (Phóng / Thu)" },
-                        { value: "Position", label: "Position (Vị trí)" },
-                        { value: "Rotation", label: "Rotation (Góc xoay)" }
-                    ]
-                },
-                { name: "amp", label: "Biên độ bật (amp)", type: "number", defaultValue: 20, min: 1, max: 200, step: 1 },
-                { name: "freq", label: "Tần số rung (Hz)", type: "number", defaultValue: 3, min: 0.5, max: 20, step: 0.5 },
-                { name: "decay", label: "Độ tắt dần (decay)", type: "number", defaultValue: 4, min: 0.5, max: 30, step: 0.5 }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const target = params.target || "Scale";
-            const amp = parseFloat(params.amp ?? 20) || 20;
-            const freq = parseFloat(params.freq ?? 3) || 3;
-            const decay = parseFloat(params.decay ?? 4) || 4;
-
-            return buildSafeJsx(
-                `DAI MOTION: Inertial Bounce (${target})`,
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "spring_bounce_end",
+                "Spring / Bounce Tool — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng mở một Composition!");
+                var rowProp = win.add("group");
+                rowProp.orientation = "row";
+                rowProp.alignChildren = ["left", "center"];
+                rowProp.spacing = 8;
+                var lblProp = rowProp.add("statictext", undefined, "Thuộc tính áp dụng:");
+                lblProp.preferredSize.width = 135;
+                var ddProp = rowProp.add("dropdownlist", undefined, ["Scale", "Position", "Rotation"]);
+                ddProp.selection = 0;
+                ddProp.preferredSize.width = 120;
 
-                var sel = comp.selectedLayers;
-                if (!sel || sel.length === 0) return errJson("Hãy chọn ít nhất 1 layer có Keyframe!");
+                var ampInput = addInputRow(win, "Biên độ bật (amp):", "20", 135, 8);
+                var freqInput = addInputRow(win, "Tần số rung (Hz):", "3", 135, 8);
+                var decayInput = addInputRow(win, "Độ tắt dần (decay):", "4", 135, 8);
 
-                var target = ${jsxStr(target)};
-                var expr =
-                    "var amp = ${amp};\\n" +
-                    "var freq = ${freq};\\n" +
-                    "var decay = ${decay};\\n" +
-                    "var n = 0;\\n" +
-                    "if (numKeys > 0) {\\n" +
-                    "  n = nearestKey(time).index;\\n" +
-                    "  if (key(n).time > time) n--;\\n" +
-                    "}\\n" +
-                    "if (n > 0) {\\n" +
-                    "  var t = time - key(n).time;\\n" +
-                    "  if (t >= 0) {\\n" +
-                    "    var v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);\\n" +
-                    "    value + (v / 100) * amp * Math.sin(freq * t * 2 * Math.PI) / Math.exp(decay * t);\\n" +
-                    "  } else value;\\n" +
-                    "} else value;";
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var okBtn = btnRow.add("button", undefined, "Áp dụng Bounce");
+                okBtn.preferredSize = [155, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [70, 28];
 
-                var applied = 0;
-                for (var i = 0; i < sel.length; i++) {
-                    var tf = sel[i].property("ADBE Transform Group");
-                    if (!tf) continue;
+                var statusLbl = win.add("statictext", undefined, "Tự hủy Easy Ease → Linear trước khi gán Bounce.");
 
-                    var prop = null;
-                    if (target === "Scale") {
-                        prop = tf.property("ADBE Scale");
-                    } else if (target === "Position") {
-                        prop = tf.property("ADBE Position");
-                    } else {
-                        prop = tf.property("ADBE Rotate Z") || tf.property("ADBE Rotation");
+                closeBtn.onClick = function () { win.close(); };
+
+                okBtn.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Vui lòng mở hoặc chọn một Composition!");
+                        return;
+                    }
+                    var sel = comp.selectedLayers;
+                    if (!sel || sel.length === 0) {
+                        alert("⚠️ Hãy chọn ít nhất 1 layer có Keyframe!");
+                        return;
                     }
 
-                    if (prop && prop.canSetExpression) {
-                        for (var k = 1; k <= prop.numKeys; k++) {
-                            try {
-                                prop.setInterpolationTypeAtKey(k, KeyframeInterpolationType.LINEAR, KeyframeInterpolationType.LINEAR);
-                            } catch (eLin) {}
+                    var target = ddProp.selection ? ddProp.selection.text : "Scale";
+                    var amp = Math.max(0.5, parseNum(ampInput.text, 20));
+                    var freq = Math.max(0.5, parseNum(freqInput.text, 3));
+                    var decay = Math.max(0.5, parseNum(decayInput.text, 4));
+
+                    var expr =
+                        "// Spring/Bounce — QUICK FORM SUITE\\n" +
+                        "var amp = " + amp + ";\\n" +
+                        "var freq = " + freq + ";\\n" +
+                        "var decay = " + decay + ";\\n" +
+                        "var n = 0;\\n" +
+                        "if (numKeys > 0) {\\n" +
+                        "  n = nearestKey(time).index;\\n" +
+                        "  if (key(n).time > time) n--;\\n" +
+                        "}\\n" +
+                        "if (n > 0) {\\n" +
+                        "  var t = time - key(n).time;\\n" +
+                        "  if (t >= 0) {\\n" +
+                        "    var v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);\\n" +
+                        "    value + (v / 100) * amp * Math.sin(freq * t * 2 * Math.PI) / Math.exp(decay * t);\\n" +
+                        "  } else value;\\n" +
+                        "} else value;";
+
+                    runWithUndo("QUICK FORM SUITE: Spring/Bounce (" + target + ")", function () {
+                        var applied = 0;
+                        for (var i = 0; i < sel.length; i++) {
+                            var tf = sel[i].property("ADBE Transform Group");
+                            if (!tf) continue;
+
+                            var prop = null;
+                            if (target === "Scale") {
+                                prop = tf.property("ADBE Scale");
+                            } else if (target === "Position") {
+                                prop = tf.property("ADBE Position");
+                            } else {
+                                prop = tf.property("ADBE Rotate Z") || tf.property("ADBE Rotation");
+                            }
+
+                            if (prop && prop.canSetExpression) {
+                                for (var k = 1; k <= prop.numKeys; k++) {
+                                    try {
+                                        prop.setInterpolationTypeAtKey(k, KeyframeInterpolationType.LINEAR, KeyframeInterpolationType.LINEAR);
+                                    } catch (eLin) {}
+                                }
+                                prop.expression = expr;
+                                applied++;
+                            }
                         }
-                        prop.expression = expr;
-                        applied++;
-                    }
-                }
-
-                return okJson("Đã gán Bounce Keyframe Cuối (" + target + ") cho " + applied + " layer.");
+                        statusLbl.text = "✅ Đã gán Bounce (" + target + ") cho " + applied + " layer.";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s2-text-mario",
@@ -845,7 +884,7 @@ export const SHEET_2_TOOLS = [
         keywords: "text pixel mario chu nhay animator 6. Text Pixel Mario.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Text Pixel Mario 120%",
+                "QUICK FORM SUITE: Text Pixel Mario 120%",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở một Composition!");
@@ -897,234 +936,261 @@ export const SHEET_2_TOOLS = [
     {
         id: "s2-run-layer",
         title: "RUN Layer",
-        tooltip: "Đặt Marker 'Impact' tại Playhead và rung lắc trực tiếp trên Layer đang chọn",
+        tooltip: "Mở bảng Impact Shake (Marker) nổi — tạo Marker rung liên tục tại Playhead mà không bị tắt bảng",
         keywords: "run layer impact shake wiggle marker 7. Run Layer.jsx",
-        config: {
-            title: "Rung Lắc Layer Theo Marker (Impact Shake)",
-            submitLabel: "Tạo Marker & Rung",
-            fields: [
-                { name: "amp", label: "Độ mạnh rung (Pixel)", type: "number", defaultValue: 30, min: 1, max: 500, step: 1 },
-                { name: "dur", label: "Thời gian rung (Giây)", type: "number", defaultValue: 0.5, min: 0.05, max: 10, step: 0.05 },
-                { name: "freq", label: "Tần số rung (Hz)", type: "number", defaultValue: 25, min: 1, max: 100, step: 1 }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const amp = Math.max(1, parseFloat(params.amp ?? 30));
-            const dur = Math.max(0.05, parseFloat(params.dur ?? 0.5));
-            const freq = Math.max(1, parseFloat(params.freq ?? 25));
-
-            return buildSafeJsx(
-                "DAI MOTION: Layer Impact Shake (Marker)",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "impact_shake_layer",
+                "Impact Shake (Marker) — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng mở một Composition!");
+                var ampEt = addInputRow(win, "Độ mạnh rung (Pixel):", "30", 135, 8);
+                var durEt = addInputRow(win, "Thời gian rung (Giây):", "0.5", 135, 8);
+                var freqEt = addInputRow(win, "Tần số rung (Hz):", "25", 135, 8);
 
-                var sel = comp.selectedLayers;
-                if (!sel || sel.length === 0) return errJson("Hãy chọn ít nhất 1 layer!");
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var okBtn = btnRow.add("button", undefined, "Tạo Marker & Rung");
+                okBtn.preferredSize = [155, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [70, 28];
 
-                var expr =
-                    "var m = marker;\\n" +
-                    "var n = 0;\\n" +
-                    "if (m.numKeys > 0) {\\n" +
-                    "  n = m.nearestKey(time).index;\\n" +
-                    "  if (m.key(n).time > time) n--;\\n" +
-                    "}\\n" +
-                    "if (n > 0) {\\n" +
-                    "  var t = time - m.key(n).time;\\n" +
-                    "  var dur = ${dur};\\n" +
-                    "  var amp = ${amp};\\n" +
-                    "  var freq = ${freq};\\n" +
-                    "  (t >= 0 && t < dur) ? wiggle(freq, amp * (1 - t / dur)) : value;\\n" +
-                    "} else value;";
+                var statusLbl = win.add("statictext", undefined, "Di chuyển Playhead và bấm để thêm điểm rung.");
 
-                var count = 0;
-                for (var i = 0; i < sel.length; i++) {
-                    var lyr = sel[i];
-                    var tf = lyr.property("ADBE Transform Group");
-                    var pos = tf ? tf.property("ADBE Position") : null;
-                    if (!pos || !pos.canSetExpression) continue;
+                closeBtn.onClick = function () { win.close(); };
 
-                    lyr.marker.setValueAtTime(comp.time, new MarkerValue("Impact"));
-                    pos.expression = expr;
-                    count++;
-                }
+                okBtn.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Hãy mở một Composition trước!");
+                        return;
+                    }
+                    var sel = comp.selectedLayers;
+                    if (!sel || sel.length === 0) {
+                        alert("⚠️ Hãy chọn ít nhất 1 layer trên Timeline!");
+                        return;
+                    }
 
-                return okJson("Đã gắn Marker Impact & rung (" + ${amp} + "px / " + ${dur} + "s) cho " + count + " layer.");
+                    var amp = Math.max(1, parseNum(ampEt.text, 30));
+                    var dur = Math.max(0.05, parseNum(durEt.text, 0.5));
+                    var freq = Math.max(1, parseNum(freqEt.text, 25));
+
+                    var expr =
+                        "var m = marker;\\n" +
+                        "var n = 0;\\n" +
+                        "if (m.numKeys > 0) {\\n" +
+                        "  n = m.nearestKey(time).index;\\n" +
+                        "  if (m.key(n).time > time) n--;\\n" +
+                        "}\\n" +
+                        "if (n > 0) {\\n" +
+                        "  var t = time - m.key(n).time;\\n" +
+                        "  var dur = " + dur + ";\\n" +
+                        "  var amp = " + amp + ";\\n" +
+                        "  var freq = " + freq + ";\\n" +
+                        "  (t >= 0 && t < dur) ? wiggle(freq, amp * (1 - t / dur)) : value;\\n" +
+                        "} else value;";
+
+                    runWithUndo("QUICK FORM SUITE: Impact Shake via Marker", function () {
+                        var count = 0;
+                        for (var i = 0; i < sel.length; i++) {
+                            var lyr = sel[i];
+                            var tf = lyr.property("ADBE Transform Group");
+                            var pos = tf ? tf.property("ADBE Position") : null;
+                            if (!pos || !pos.canSetExpression) continue;
+
+                            lyr.marker.setValueAtTime(comp.time, new MarkerValue("Impact"));
+                            pos.expression = expr;
+                            count++;
+                        }
+                        statusLbl.text = "✅ Đã gắn Marker Impact (" + amp + "px / " + dur + "s) cho " + count + " layer.";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s2-double-comp",
         title: "Double Comp",
-        tooltip: "Nhân đôi sâu (Deep Duplicate) Comp hiện tại cùng toàn bộ nhánh Precomp con độc lập",
+        tooltip: "Mở bảng Deep Duplicate Comp nổi — nhân đôi độc lập Comp cùng toàn bộ nhánh Precomp con",
         keywords: "double comp nhan doi precomp deep duplicate 8. Nhân Đôi Comp.jsx",
-        config: {
-            title: "Nhân Đôi Sâu Comp & Precomp",
-            submitLabel: "Nhân đôi Comp",
-            fields: [
-                {
-                    name: "newName",
-                    label: "Tên Comp mới (để trống = tự thêm _copy)",
-                    type: "text",
-                    defaultValue: "",
-                    placeholder: "Ví dụ: Scene_02_copy"
-                }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const customName = String(params.newName || "").trim();
-
-            return buildSafeJsx(
-                "DAI MOTION: Deep Duplicate Comp",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "deep_duplicate_comp",
+                "Deep Duplicate Comp — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng chọn 1 Composition trước khi nhân đôi!");
+                var initComp = getActiveComp();
+                var defaultCompName = initComp ? (initComp.name + "_copy") : "New_Comp_copy";
 
-                var customName = ${jsxStr(customName)};
-                var finalRootName = customName.length > 0 ? customName : (comp.name + "_copy");
+                var row = win.add("group");
+                row.orientation = "row";
+                row.alignChildren = ["left", "center"];
+                row.spacing = 6;
+                row.add("statictext", undefined, "Tên Comp mới:");
+                var nameInput = row.add("edittext", undefined, defaultCompName);
+                nameInput.characters = 22;
+                var syncBtn = row.add("button", undefined, "↻");
+                syncBtn.preferredSize = [28, 24];
+                syncBtn.helpTip = "Lấy tên theo Comp đang mở hiện tại";
 
-                var parentFolder = comp.parentFolder || app.project.rootFolder;
-                var groupFolder = parentFolder.items.addFolder(finalRootName + "_Group");
-                var copiedMap = {};
-                var subCount = 0;
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var okBtn = btnRow.add("button", undefined, "Nhân đôi Comp & Precomp");
+                okBtn.preferredSize = [180, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [70, 28];
 
-                function deepDup(item, isRoot) {
-                    if (copiedMap[item.id]) return copiedMap[item.id];
+                var statusLbl = win.add("statictext", undefined, "Nhân đôi sâu toàn bộ nhánh Precomp độc lập.");
 
-                    var dup = item.duplicate();
-                    dup.parentFolder = groupFolder;
-                    dup.name = isRoot ? finalRootName : (item.name + "_copy");
-                    copiedMap[item.id] = dup;
-                    if (!isRoot) subCount++;
+                syncBtn.onClick = function () {
+                    var c = getActiveComp();
+                    if (c) nameInput.text = c.name + "_copy";
+                };
 
-                    for (var i = 1; i <= dup.numLayers; i++) {
-                        var lyr = dup.layer(i);
-                        if (lyr.source && (lyr.source instanceof CompItem)) {
-                            var childCopy = deepDup(lyr.source, false);
-                            lyr.replaceSource(childCopy, false);
-                        }
+                closeBtn.onClick = function () { win.close(); };
+
+                okBtn.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Vui lòng chọn 1 Composition trước khi nhân đôi!");
+                        return;
                     }
-                    return dup;
-                }
 
-                var newRootComp = deepDup(comp, true);
+                    var rawText = String(nameInput.text || "").replace(/^\\s+|\\s+$/g, "");
+                    var finalRootName = rawText.length > 0 ? rawText : (comp.name + "_copy");
 
-                // Chọn và hiển thị Comp mới trên Project Panel
-                for (var p = 1; p <= app.project.numItems; p++) {
-                    app.project.item(p).selected = false;
-                }
-                newRootComp.selected = true;
-                try { newRootComp.openInViewer(); } catch (eV) {}
+                    runWithUndo("QUICK FORM SUITE: Deep Duplicate Comp", function () {
+                        var parentFolder = comp.parentFolder || app.project.rootFolder;
+                        var groupFolder = parentFolder.items.addFolder(finalRootName + "_Group");
+                        var copiedMap = {};
+                        var subCount = 0;
 
-                return okJson("Đã nhân đôi Comp '" + finalRootName + "' (kèm " + subCount + " Precomp con) vào thư mục '" + groupFolder.name + "'.");
+                        function deepDup(item, isRoot) {
+                            if (copiedMap[item.id]) return copiedMap[item.id];
+
+                            var dup = item.duplicate();
+                            dup.parentFolder = groupFolder;
+                            dup.name = isRoot ? finalRootName : (item.name + "_copy");
+                            copiedMap[item.id] = dup;
+                            if (!isRoot) subCount++;
+
+                            for (var i = 1; i <= dup.numLayers; i++) {
+                                var lyr = dup.layer(i);
+                                if (lyr.source && (lyr.source instanceof CompItem)) {
+                                    var childCopy = deepDup(lyr.source, false);
+                                    lyr.replaceSource(childCopy, false);
+                                }
+                            }
+                            return dup;
+                        }
+
+                        var newRootComp = deepDup(comp, true);
+
+                        for (var p = 1; p <= app.project.numItems; p++) {
+                            app.project.item(p).selected = false;
+                        }
+                        newRootComp.selected = true;
+                        try { newRootComp.openInViewer(); } catch (eV) {}
+
+                        statusLbl.text = "✅ Đã tạo '" + finalRootName + "' (+" + subCount + " precomp).";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s2-extend-comp",
         title: "Dài Comp",
-        tooltip: "Kéo dài thời lượng Comp hiện tại, toàn bộ Precomp con và điểm kết thúc (OutPoint) của các Layer",
+        tooltip: "Mở bảng Kéo Dài Thời Lượng Comp nổi — tự kéo dài toàn bộ nhánh Precomp & Layer",
         keywords: "dai comp keo dai thoi luong duration extend 9. Kéo Dài Comp.jsx",
-        config: {
-            title: "Kéo Dài Thời Lượng Comp & Precomp",
-            submitLabel: "Cập nhật thời lượng",
-            fields: [
-                {
-                    name: "duration",
-                    label: "Thời lượng mới (giây)",
-                    type: "number",
-                    defaultValue: 30,
-                    min: 1,
-                    max: 10800,
-                    step: 1
-                },
-                {
-                    name: "reloadProject",
-                    label: "Tự Save & Reload lại Project sau khi kéo dài",
-                    type: "checkbox",
-                    defaultValue: false
-                }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const newDur = Math.max(0.5, parseFloat(params.duration ?? 30) || 30);
-            const reloadProject = Boolean(params.reloadProject);
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "extend_comp_duration",
+                "Kéo Dài Thời Lượng Comp — QUICK FORM SUITE",
+                `
+                var durInput = addInputRow(win, "Thời lượng mới (giây):", "30", 140, 10);
+                var chkReload = win.add("checkbox", undefined, "Tự Save & Reload lại Project sau khi kéo dài");
+                chkReload.value = false;
 
-            return `(function () {
-${JSX_CORE_HELPERS}
-                var comp = getActiveComp();
-                if (!comp) return errJson("Hãy chọn một Composition trước khi kéo dài!");
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var okBtn = btnRow.add("button", undefined, "Kéo dài Comp & Precomp");
+                okBtn.preferredSize = [175, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [70, 28];
 
-                var newDur = ${newDur};
-                var doReload = ${reloadProject};
+                var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 
-                // Thu thập theo thứ tự hậu tự (Precomp con cập nhật trước -> Comp cha cập nhật sau để không bị kẹt OutPoint!)
-                var visited = {};
-                var postOrder = [];
+                closeBtn.onClick = function () { win.close(); };
 
-                function walkBottomUp(c) {
-                    if (!c || !(c instanceof CompItem) || visited[c.id]) return;
-                    visited[c.id] = true;
-                    for (var i = 1; i <= c.numLayers; i++) {
-                        try {
-                            var l = c.layer(i);
-                            if (l && (l.source instanceof CompItem)) {
-                                walkBottomUp(l.source);
-                            }
-                        } catch (eWalk) {}
+                okBtn.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Hãy mở hoặc chọn một Composition trước!");
+                        return;
                     }
-                    postOrder.push(c);
-                }
+                    var newDur = parseNum(durInput.text, 0);
+                    if (newDur <= 0) {
+                        alert("⚠️ Vui lòng nhập số giây hợp lệ (> 0)!");
+                        return;
+                    }
 
-                var undoOpened = false;
-                try {
-                    app.beginUndoGroup("DAI MOTION: Kéo Dài Thời Lượng Comp");
-                    undoOpened = true;
+                    var visited = {};
+                    var postOrder = [];
 
-                    walkBottomUp(comp);
-
-                    for (var i = 0; i < postOrder.length; i++) {
-                        var c = postOrder[i];
-                        c.duration = newDur;
-
-                        for (var j = 1; j <= c.numLayers; j++) {
+                    function walkBottomUp(c) {
+                        if (!c || !(c instanceof CompItem) || visited[c.id]) return;
+                        visited[c.id] = true;
+                        for (var i = 1; i <= c.numLayers; i++) {
                             try {
-                                var ly = c.layer(j);
-                                var wasLocked = ly.locked;
-                                if (wasLocked) ly.locked = false;
-                                if (ly.outPoint < newDur) {
-                                    ly.outPoint = newDur;
+                                var l = c.layer(i);
+                                if (l && (l.source instanceof CompItem)) {
+                                    walkBottomUp(l.source);
                                 }
-                                if (wasLocked) ly.locked = true;
-                            } catch (eLy) {}
+                            } catch (eW) {}
                         }
+                        postOrder.push(c);
                     }
 
-                    app.endUndoGroup();
-                    undoOpened = false;
+                    runWithUndo("QUICK FORM SUITE: Kéo Dài Thời Lượng Comp", function () {
+                        walkBottomUp(comp);
 
-                    if (doReload) {
+                        for (var i = 0; i < postOrder.length; i++) {
+                            var c = postOrder[i];
+                            c.duration = newDur;
+                            for (var j = 1; j <= c.numLayers; j++) {
+                                try {
+                                    var ly = c.layer(j);
+                                    var wasLocked = ly.locked;
+                                    if (wasLocked) ly.locked = false;
+                                    if (ly.outPoint < newDur) ly.outPoint = newDur;
+                                    if (wasLocked) ly.locked = true;
+                                } catch (eL) {}
+                            }
+                        }
+
+                        statusLbl.text = "✅ Đã kéo dài " + postOrder.length + " Comp/Precomp lên " + newDur + "s.";
+                    });
+
+                    if (chkReload.value) {
                         var projFile = app.project.file;
                         if (!projFile) {
-                            return okJson("Đã kéo dài " + postOrder.length + " Comp lên " + newDur + "s (Project chưa từng Save nên bỏ qua bước Reload).");
+                            alert("⚠️ Project chưa từng được Save! Đã kéo dài Comp xong nhưng bỏ qua bước Reload.");
+                            return;
                         }
-                        app.project.save();
-                        app.project.close(SaveOptions.SAVECHANGES);
-                        app.open(projFile);
+                        try {
+                            app.project.save();
+                            app.project.close(SaveOptions.SAVECHANGES);
+                            app.open(projFile);
+                        } catch (eRe) {}
                     }
-
-                    return okJson("Đã kéo dài " + postOrder.length + " Comp/Precomp lên " + newDur + " giây.");
-                } catch (err) {
-                    return errJson("Lỗi khi kéo dài Comp: " + err.toString());
-                } finally {
-                    if (undoOpened) {
-                        try { app.endUndoGroup(); } catch (eU) {}
-                    }
-                }
-            })();`;
-        }
+                };
+                `
+            )
     }
 ];
 
@@ -1139,7 +1205,7 @@ export const SHEET_3_TOOLS = [
         keywords: "bounce in s impact scale 300 10. Impact Scale Bounce.jsx",
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Impact Scale Bounce In",
+                "QUICK FORM SUITE: Impact Scale Bounce In",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Vui lòng mở một Composition!");
@@ -1186,282 +1252,346 @@ export const SHEET_3_TOOLS = [
     {
         id: "s3-digital-clock",
         title: "Đồng hồ",
-        tooltip: "Tạo Comp Đồng Hồ Số căn giữa chuẩn (hỗ trợ Giờ : Phút : Giây : Tick Tac 1/60s, đếm xuôi hoặc đếm ngược)",
+        tooltip: "Mở bảng Tạo Đồng Hồ Số nổi (Giờ : Phút : Giây : Tick Tac 1/60s, đếm xuôi/ngược)",
         keywords: "dong ho so digital clock timer countdown 11. Đồng Hồ Số.jsx",
-        config: {
-            title: "Tạo Đồng Hồ Số (Digital Clock)",
-            submitLabel: "Tạo Comp Đồng Hồ",
-            fields: [
-                {
-                    name: "direction",
-                    label: "Kiểu đếm thời gian",
-                    type: "select",
-                    defaultValue: "up",
-                    options: [
-                        { value: "up", label: "Đếm xuôi (00:00 → Đích)" },
-                        { value: "down", label: "Đếm ngược (Đích → 00:00)" }
-                    ]
-                },
-                { name: "duration", label: "Thời lượng đếm (giây)", type: "number", defaultValue: 60, min: 1, max: 86400, step: 1 },
-                { name: "showHour", label: "Hiển thị Giờ (HH)", type: "checkbox", defaultValue: true },
-                { name: "showMin", label: "Hiển thị Phút (MM)", type: "checkbox", defaultValue: true },
-                { name: "showSec", label: "Hiển thị Giây (SS)", type: "checkbox", defaultValue: true },
-                { name: "showTick", label: "Hiển thị Tick Tac (1s = 60 TT)", type: "checkbox", defaultValue: true }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const totalSec = Math.max(1, parseFloat(params.duration ?? 60) || 60);
-            const reverse = params.direction === "down";
-            const showHour = Boolean(params.showHour ?? true);
-            const showMin = Boolean(params.showMin ?? true);
-            const showSec = Boolean(params.showSec ?? true);
-            const showTick = Boolean(params.showTick ?? true);
-
-            return buildSafeJsx(
-                "DAI MOTION: Tạo Đồng Hồ Số",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "digital_clock",
+                "Tạo Đồng Hồ Số — QUICK FORM SUITE",
                 `
-                if (!${showHour} && !${showMin} && !${showSec} && !${showTick}) {
-                    return errJson("Vui lòng bật ít nhất 1 đơn vị hiển thị (Giờ, Phút, Giây hoặc Tick Tac)!");
-                }
+                var chkGrp = win.add("group");
+                chkGrp.orientation = "column";
+                chkGrp.alignChildren = ["left", "top"];
+                chkGrp.spacing = 5;
 
-                var proj = app.project || app.newProject();
-                var totalInput = ${totalSec};
-                var compName = "ĐỒNG HỒ SỐ";
+                var chkHour = chkGrp.add("checkbox", undefined, "Hiển thị Giờ (HH)");
+                var chkMin = chkGrp.add("checkbox", undefined, "Hiển thị Phút (MM)");
+                var chkSec = chkGrp.add("checkbox", undefined, "Hiển thị Giây (SS)");
+                var chkTictac = chkGrp.add("checkbox", undefined, "Hiển thị Tick Tac (1s = 60 TT)");
 
-                for (var i = proj.numItems; i >= 1; i--) {
-                    if ((proj.item(i) instanceof CompItem) && proj.item(i).name === compName) {
-                        proj.item(i).remove();
+                chkHour.value = true;
+                chkMin.value = true;
+                chkSec.value = true;
+                chkTictac.value = true;
+
+                var dirRow = win.add("group");
+                dirRow.orientation = "row";
+                dirRow.alignChildren = ["left", "center"];
+                dirRow.spacing = 8;
+                var lblDir = dirRow.add("statictext", undefined, "Kiểu chạy:");
+                lblDir.preferredSize.width = 110;
+                var ddDir = dirRow.add("dropdownlist", undefined, [
+                    "Đếm xuôi (00:00 → ...)",
+                    "Đếm ngược (... → 00:00)"
+                ]);
+                ddDir.selection = 0;
+
+                var timeInput = addInputRow(win, "Thời lượng (giây):", "60", 110, 8);
+
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var okBtn = btnRow.add("button", undefined, "Tạo Đồng Hồ");
+                okBtn.preferredSize = [150, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [75, 28];
+
+                var statusLbl = win.add("statictext", undefined, "Tự tạo và mở Comp 'ĐỒNG HỒ SỐ'.");
+
+                closeBtn.onClick = function () { win.close(); };
+
+                okBtn.onClick = function () {
+                    var totalInput = parseNum(timeInput.text, 0);
+                    if (totalInput <= 0) {
+                        alert("⚠️ Vui lòng nhập thời lượng hợp lệ (> 0 giây)!");
+                        return;
                     }
-                }
+                    if (!chkHour.value && !chkMin.value && !chkSec.value && !chkTictac.value) {
+                        alert("⚠️ Hãy tích chọn ít nhất 1 đơn vị hiển thị!");
+                        return;
+                    }
 
-                var comp = proj.items.addComp(compName, 760, 160, 1, totalInput + 5, 30);
-                var clockLayer = comp.layers.addText("00:00:00");
-                clockLayer.name = "Digital Clock";
+                    var showHour = chkHour.value;
+                    var showMin = chkMin.value;
+                    var showSec = chkSec.value;
+                    var showTick = chkTictac.value;
+                    var reverse = ddDir.selection && ddDir.selection.index === 1;
 
-                var textProp = clockLayer.property("ADBE Text Properties").property("ADBE Text Document");
-                var textDoc = textProp.value;
-                textDoc.fontSize = 80;
-                textDoc.fillColor = [1, 1, 1];
-                try { textDoc.justification = ParagraphJustification.CENTER_JUSTIFY; } catch (eJ) {}
-                textProp.setValue(textDoc);
+                    runWithUndo("QUICK FORM SUITE: Tạo Đồng Hồ Số", function () {
+                        var proj = app.project || app.newProject();
+                        var compName = "ĐỒNG HỒ SỐ";
 
-                var exprClock =
-                    "var total = " + totalInput.toFixed(2) + ";\\n" +
-                    "var t = " + (${reverse} ? "(total - time)" : "time") + ";\\n" +
-                    "if (t < 0) t = 0;\\n" +
-                    "if (t > total) t = total;\\n" +
-                    "var h = Math.floor(t / 3600);\\n" +
-                    "var m = Math.floor((t % 3600) / 60);\\n" +
-                    "var s = Math.floor(t % 60);\\n" +
-                    "var tt = Math.floor((t - Math.floor(t)) * 60);\\n" +
-                    "function pad(n){ return (n < 10) ? ('0' + n) : ('' + n); }\\n" +
-                    "var parts = [];\\n" +
-                    (${showHour} ? "parts.push(pad(h));\\n" : "") +
-                    (${showMin} ? "parts.push(pad(m));\\n" : "") +
-                    (${showSec} ? "parts.push(pad(s));\\n" : "") +
-                    (${showTick} ? "parts.push(pad(tt));\\n" : "") +
-                    "parts.join(':');";
+                        for (var i = proj.numItems; i >= 1; i--) {
+                            if ((proj.item(i) instanceof CompItem) && proj.item(i).name === compName) {
+                                proj.item(i).remove();
+                            }
+                        }
 
-                textProp.expression = exprClock;
+                        var comp = proj.items.addComp(compName, 760, 160, 1, totalInput + 5, 30);
+                        var clockLayer = comp.layers.addText("00:00:00");
+                        clockLayer.name = "Digital Clock";
 
-                var tf = clockLayer.property("ADBE Transform Group");
-                tf.property("ADBE Anchor Point").expression =
-                    "var r = sourceRectAtTime(time, false);\\n" +
-                    "[r.left + r.width / 2, r.top + r.height / 2];";
-                tf.property("ADBE Position").setValue([comp.width / 2, comp.height / 2]);
+                        var textProp = clockLayer.property("ADBE Text Properties").property("ADBE Text Document");
+                        var textDoc = textProp.value;
+                        textDoc.fontSize = 80;
+                        textDoc.fillColor = [1, 1, 1];
+                        try { textDoc.justification = ParagraphJustification.CENTER_JUSTIFY; } catch (eJ) {}
+                        textProp.setValue(textDoc);
 
-                try { comp.openInViewer(); } catch (eOpen) {}
+                        var exprClock =
+                            "var total = " + totalInput.toFixed(2) + ";\\n" +
+                            "var t = " + (reverse ? "(total - time)" : "time") + ";\\n" +
+                            "if (t < 0) t = 0;\\n" +
+                            "if (t > total) t = total;\\n" +
+                            "var h = Math.floor(t / 3600);\\n" +
+                            "var m = Math.floor((t % 3600) / 60);\\n" +
+                            "var s = Math.floor(t % 60);\\n" +
+                            "var tt = Math.floor((t - Math.floor(t)) * 60);\\n" +
+                            "function pad(n){ return (n < 10) ? ('0' + n) : ('' + n); }\\n" +
+                            "var parts = [];\\n" +
+                            (showHour ? "parts.push(pad(h));\\n" : "") +
+                            (showMin ? "parts.push(pad(m));\\n" : "") +
+                            (showSec ? "parts.push(pad(s));\\n" : "") +
+                            (showTick ? "parts.push(pad(tt));\\n" : "") +
+                            "parts.join(':');";
 
-                return okJson("Đã tạo và mở Comp 'ĐỒNG HỒ SỐ' (" + totalInput + "s).");
+                        textProp.expression = exprClock;
+
+                        var tf = clockLayer.property("ADBE Transform Group");
+                        tf.property("ADBE Anchor Point").expression =
+                            "var r = sourceRectAtTime(time, false);\\n" +
+                            "[r.left + r.width / 2, r.top + r.height / 2];";
+                        tf.property("ADBE Position").setValue([comp.width / 2, comp.height / 2]);
+
+                        try { comp.openInViewer(); } catch (eOpen) {}
+                        statusLbl.text = "✅ Đã tạo Comp 'ĐỒNG HỒ SỐ' (" + totalInput + "s).";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s3-counter-text",
         title: "Đếm số",
-        tooltip: "Tạo Text đếm số tự động có dấu phẩy phân cách hàng nghìn + Null điều khiển",
+        tooltip: "Mở bảng Auto Counter nổi — tạo Text đếm số tự động có dấu phẩy phân cách hàng nghìn",
         keywords: "dem so counter text number auto 12. Counter Text.jsx",
-        config: {
-            title: "Tạo Text Đếm Số Tự Động (Auto Counter)",
-            submitLabel: "Tạo Counter Text",
-            fields: [
-                { name: "endVal", label: "Số cần chạy đến (End Value)", type: "number", defaultValue: 700000, min: 0, max: 999999999999, step: 100 },
-                { name: "dur", label: "Thời gian chạy (giây)", type: "number", defaultValue: 5, min: 0.1, max: 600, step: 0.5 },
-                { name: "suffix", label: "Ký tự hậu tố (tùy chọn)", type: "text", defaultValue: "++", placeholder: "Ví dụ: ++, %, VNĐ" }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const endVal = Math.max(0, parseFloat(params.endVal ?? 700000) || 0);
-            const dur = Math.max(0.1, parseFloat(params.dur ?? 5) || 5);
-            const suffix = String(params.suffix ?? "");
-
-            return buildSafeJsx(
-                "DAI MOTION: Tạo Auto Counter Text",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "auto_counter",
+                "Auto Counter Text — QUICK FORM SUITE",
                 `
-                var comp = getActiveComp();
-                if (!comp) return errJson("Vui lòng mở một Composition trước khi tạo Counter!");
+                var endValueEt = addInputRow(win, "Số cần chạy đến (End Value):", "700000", 175, 12);
+                var durEt = addInputRow(win, "Thời gian chạy (giây):", "5", 175, 12);
+                var suffixEt = addInputRow(win, "Ký tự phía sau (tùy chọn):", "++", 175, 12);
 
-                // Đặt tên Null không trùng nếu tạo nhiều Counter trong cùng 1 Comp
-                var baseCtrlName = "Counter Control";
-                var ctrlName = baseCtrlName;
-                var idx = 1;
-                while (comp.layer(ctrlName) !== null) {
-                    idx++;
-                    ctrlName = baseCtrlName + " " + idx;
-                }
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var okBtn = btnRow.add("button", undefined, "Tạo Counter Text");
+                okBtn.preferredSize = [165, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [75, 28];
 
-                var ctrl = comp.layers.addNull();
-                ctrl.name = ctrlName;
+                var statusLbl = win.add("statictext", undefined, "Tạo Text + Null Slider căn giữa Active Comp.");
 
-                var slider = ctrl.property("ADBE Effect Parade").addProperty("ADBE Slider Control");
-                slider.name = "Slider Control";
-                slider.property("ADBE Slider Control-0001").expression =
-                    "var endVal = ${endVal};\\n" +
-                    "var dur = ${dur};\\n" +
-                    "linear(time - inPoint, 0, dur, 0, endVal);";
+                closeBtn.onClick = function () { win.close(); };
 
-                var txt = comp.layers.addText("0");
-                txt.name = "Counter Text" + (idx > 1 ? (" " + idx) : "");
+                okBtn.onClick = function () {
+                    var comp = getActiveComp();
+                    if (!comp) {
+                        alert("⚠️ Vui lòng mở hoặc chọn một Composition trước!");
+                        return;
+                    }
 
-                var suffixStr = ${jsxStr(suffix)};
-                var textExpr =
-                    'var s = thisComp.layer("' + escJson(ctrlName) + '").effect("Slider Control")("Slider");\\n' +
-                    "function fmt(n) {\\n" +
-                    "  n = Math.floor(n);\\n" +
-                    "  var str = n.toString();\\n" +
-                    "  var rgx = /(\\\\d+)(\\\\d{3})/;\\n" +
-                    "  while (rgx.test(str)) str = str.replace(rgx, '$1,$2');\\n" +
-                    "  return str;\\n" +
-                    "}\\n" +
-                    'var suffix = "' + escJson(suffixStr) + '";\\n' +
-                    "var base = fmt(s);\\n" +
-                    "suffix.length > 0 ? (base + suffix) : base;";
+                    var endVal = parseNum(endValueEt.text, 700000);
+                    var dur = parseNum(durEt.text, 5);
+                    var suffix = String(suffixEt.text || "");
 
-                txt.property("ADBE Text Properties").property("ADBE Text Document").expression = textExpr;
+                    if (dur <= 0) {
+                        alert("⚠️ Thời gian chạy (giây) phải > 0!");
+                        return;
+                    }
+                    if (endVal < 0) {
+                        alert("⚠️ Số cần chạy đến phải >= 0!");
+                        return;
+                    }
 
-                var tf = txt.property("ADBE Transform Group");
-                tf.property("ADBE Anchor Point").expression =
-                    "var r = sourceRectAtTime(time, false);\\n" +
-                    "[r.left + r.width / 2, r.top + r.height / 2];";
-                tf.property("ADBE Position").setValue([comp.width / 2, comp.height / 2]);
+                    runWithUndo("QUICK FORM SUITE: Auto Counter Text", function () {
+                        var baseCtrlName = "Counter Control";
+                        var ctrlName = baseCtrlName;
+                        var idx = 1;
+                        while (comp.layer(ctrlName) !== null) {
+                            idx++;
+                            ctrlName = baseCtrlName + " " + idx;
+                        }
 
-                return okJson("Đã tạo Counter Text (0 → " + ${endVal} + suffixStr + " trong " + ${dur} + "s).");
+                        var ctrl = comp.layers.addNull();
+                        ctrl.name = ctrlName;
+
+                        var slider = ctrl.property("ADBE Effect Parade").addProperty("ADBE Slider Control");
+                        slider.name = "Slider Control";
+                        slider.property("ADBE Slider Control-0001").expression =
+                            "var endVal = " + endVal + ";\\n" +
+                            "var dur = " + dur + ";\\n" +
+                            "linear(time - inPoint, 0, dur, 0, endVal);";
+
+                        var txt = comp.layers.addText("0");
+                        txt.name = "Counter Text" + (idx > 1 ? (" " + idx) : "");
+
+                        var textExpr =
+                            'var s = thisComp.layer("' + escJson(ctrlName) + '").effect("Slider Control")("Slider");\\n' +
+                            "function fmt(n) {\\n" +
+                            "  n = Math.floor(n);\\n" +
+                            "  var str = n.toString();\\n" +
+                            "  var rgx = /(\\\\d+)(\\\\d{3})/;\\n" +
+                            "  while (rgx.test(str)) str = str.replace(rgx, '$1,$2');\\n" +
+                            "  return str;\\n" +
+                            "}\\n" +
+                            'var suffix = "' + escJson(suffix) + '";\\n' +
+                            "var base = fmt(s);\\n" +
+                            "suffix.length > 0 ? (base + suffix) : base;";
+
+                        txt.property("ADBE Text Properties").property("ADBE Text Document").expression = textExpr;
+
+                        var tf = txt.property("ADBE Transform Group");
+                        tf.property("ADBE Anchor Point").expression =
+                            "var r = sourceRectAtTime(time, false);\\n" +
+                            "[r.left + r.width / 2, r.top + r.height / 2];";
+                        tf.property("ADBE Position").setValue([comp.width / 2, comp.height / 2]);
+
+                        statusLbl.text = "✅ Đã tạo Counter 0 → " + endVal + suffix + " (" + dur + "s).";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s3-rescale-comp",
         title: "Crop Full",
-        tooltip: "Co giãn độ phân giải (Rescale) Comp hiện tại hoặc toàn bộ Comp trong Project theo tỉ lệ chuẩn",
+        tooltip: "Mở bảng Comp Rescale nổi — co giãn độ phân giải Comp hiện tại hoặc toàn bộ Project",
         keywords: "crop full rescale comp resolution scale factor 13. Crop Full Comp.jsx",
-        config: {
-            title: "Rescale Độ Phân Giải Comp",
-            submitLabel: "Rescale ngay",
-            fields: [
-                {
-                    name: "scaleFactor",
-                    label: "Hệ số tỉ lệ (VD: 0.5 = giảm 1 nửa, 2 = gấp đôi)",
-                    type: "number",
-                    defaultValue: 0.5,
-                    min: 0.05,
-                    max: 10,
-                    step: 0.05
-                },
-                {
-                    name: "scope",
-                    label: "Phạm vi áp dụng",
-                    type: "select",
-                    defaultValue: "active",
-                    options: [
-                        { value: "active", label: "Chỉ Comp đang mở hiện tại" },
-                        { value: "all", label: "Toàn bộ các Comp trong Project" }
-                    ]
-                }
-            ]
-        },
-        buildJsx: (params = {}) => {
-            const factor = parseFloat(params.scaleFactor ?? 0.5);
-            const scope = params.scope || "active";
-
-            return buildSafeJsx(
-                "DAI MOTION: Rescale Composition(s)",
+        hasPalette: true,
+        buildJsx: () =>
+            buildFloatingPaletteJsx(
+                "rescale_comp",
+                "Comp Rescale — QUICK FORM SUITE",
                 `
-                if (!app.project) return errJson("Chưa có Project nào được mở!");
-                var factor = ${isNaN(factor) ? 0 : factor};
-                if (factor <= 0) return errJson("Hệ số tỉ lệ phải lớn hơn 0!");
+                var scaleInput = addInputRow(win, "Scale Factor (VD: 0.5 hoặc 2):", "0.5", 165, 8);
 
-                var targets = [];
-                if (${jsxStr(scope)} === "all") {
-                    for (var i = 1; i <= app.project.numItems; i++) {
-                        if (app.project.item(i) instanceof CompItem) {
-                            targets.push(app.project.item(i));
-                        }
+                var scopeRow = win.add("group");
+                scopeRow.orientation = "row";
+                scopeRow.alignChildren = ["left", "center"];
+                scopeRow.spacing = 8;
+                var lblScope = scopeRow.add("statictext", undefined, "Phạm vi áp dụng:");
+                lblScope.preferredSize.width = 115;
+                var ddScope = scopeRow.add("dropdownlist", undefined, [
+                    "Chỉ Comp đang mở hiện tại",
+                    "Toàn bộ Comp trong Project"
+                ]);
+                ddScope.selection = 0;
+
+                var btnRow = win.add("group");
+                btnRow.orientation = "row";
+                btnRow.spacing = 8;
+                var runBtn = btnRow.add("button", undefined, "Run Rescale");
+                runBtn.preferredSize = [150, 28];
+                var closeBtn = btnRow.add("button", undefined, "Đóng");
+                closeBtn.preferredSize = [75, 28];
+
+                var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
+
+                closeBtn.onClick = function () { win.close(); };
+
+                runBtn.onClick = function () {
+                    if (!app.project) {
+                        alert("⚠️ Chưa có Project nào được mở!");
+                        return;
                     }
-                } else {
-                    var active = getActiveComp();
-                    if (!active) return errJson("Hãy mở một Composition trước (hoặc chọn phạm vi Toàn bộ Project)!");
-                    targets.push(active);
-                }
+                    var factor = parseNum(scaleInput.text, 0);
+                    if (factor <= 0) {
+                        alert("⚠️ Hệ số Scale Factor phải lớn hơn 0!");
+                        return;
+                    }
 
-                if (targets.length === 0) return errJson("Không tìm thấy Composition nào để Rescale!");
-
-                for (var c = 0; c < targets.length; c++) {
-                    var item = targets[c];
-                    item.width = Math.max(4, Math.round(item.width * factor));
-                    item.height = Math.max(4, Math.round(item.height * factor));
-
-                    for (var l = 1; l <= item.numLayers; l++) {
-                        var layer = item.layer(l);
-                        // Không nhân đôi tỉ lệ trên các layer con đã có Parent!
-                        if (layer.parent !== null) continue;
-
-                        var tf = layer.property("ADBE Transform Group");
-                        if (!tf) continue;
-
-                        var scaleProp = tf.property("ADBE Scale");
-                        if (scaleProp && !(layer instanceof CameraLayer) && !(layer instanceof LightLayer)) {
-                            if (scaleProp.numKeys > 0) {
-                                for (var k = 1; k <= scaleProp.numKeys; k++) {
-                                    var sv = scaleProp.keyValue(k);
-                                    scaleProp.setValueAtKey(
-                                        k,
-                                        sv.length > 2 ? [sv[0] * factor, sv[1] * factor, sv[2] * factor] : [sv[0] * factor, sv[1] * factor]
-                                    );
-                                }
-                            } else {
-                                var sv0 = scaleProp.value;
-                                scaleProp.setValue(
-                                    sv0.length > 2 ? [sv0[0] * factor, sv0[1] * factor, sv0[2] * factor] : [sv0[0] * factor, sv0[1] * factor]
-                                );
+                    var targets = [];
+                    var isAll = ddScope.selection && ddScope.selection.index === 1;
+                    if (isAll) {
+                        for (var i = 1; i <= app.project.numItems; i++) {
+                            if (app.project.item(i) instanceof CompItem) {
+                                targets.push(app.project.item(i));
                             }
                         }
+                    } else {
+                        var active = getActiveComp();
+                        if (!active) {
+                            alert("⚠️ Hãy mở một Composition trước (hoặc chọn Toàn bộ Project)!");
+                            return;
+                        }
+                        targets.push(active);
+                    }
 
-                        var posProp = tf.property("ADBE Position");
-                        if (posProp && !posProp.dimensionsSeparated) {
-                            if (posProp.numKeys > 0) {
-                                for (var pk = 1; pk <= posProp.numKeys; pk++) {
-                                    var pv = posProp.keyValue(pk);
-                                    posProp.setValueAtKey(
-                                        pk,
-                                        pv.length > 2 ? [pv[0] * factor, pv[1] * factor, pv[2] * factor] : [pv[0] * factor, pv[1] * factor]
-                                    );
+                    if (targets.length === 0) {
+                        alert("⚠️ Không tìm thấy Composition nào để Rescale!");
+                        return;
+                    }
+
+                    runWithUndo("QUICK FORM SUITE: Rescale Composition(s)", function () {
+                        for (var c = 0; c < targets.length; c++) {
+                            var item = targets[c];
+                            item.width = Math.max(4, Math.round(item.width * factor));
+                            item.height = Math.max(4, Math.round(item.height * factor));
+
+                            for (var l = 1; l <= item.numLayers; l++) {
+                                var layer = item.layer(l);
+                                if (layer.parent !== null) continue;
+
+                                var tf = layer.property("ADBE Transform Group");
+                                if (!tf) continue;
+
+                                var scaleProp = tf.property("ADBE Scale");
+                                if (scaleProp && !(layer instanceof CameraLayer) && !(layer instanceof LightLayer)) {
+                                    if (scaleProp.numKeys > 0) {
+                                        for (var k = 1; k <= scaleProp.numKeys; k++) {
+                                            var sv = scaleProp.keyValue(k);
+                                            scaleProp.setValueAtKey(
+                                                k,
+                                                sv.length > 2 ? [sv[0] * factor, sv[1] * factor, sv[2] * factor] : [sv[0] * factor, sv[1] * factor]
+                                            );
+                                        }
+                                    } else {
+                                        var sv0 = scaleProp.value;
+                                        scaleProp.setValue(
+                                            sv0.length > 2 ? [sv0[0] * factor, sv0[1] * factor, sv0[2] * factor] : [sv0[0] * factor, sv0[1] * factor]
+                                        );
+                                    }
                                 }
-                            } else {
-                                var pv0 = posProp.value;
-                                posProp.setValue(
-                                    pv0.length > 2 ? [pv0[0] * factor, pv0[1] * factor, pv0[2] * factor] : [pv0[0] * factor, pv0[1] * factor]
-                                );
+
+                                var posProp = tf.property("ADBE Position");
+                                if (posProp && !posProp.dimensionsSeparated) {
+                                    if (posProp.numKeys > 0) {
+                                        for (var pk = 1; pk <= posProp.numKeys; pk++) {
+                                            var pv = posProp.keyValue(pk);
+                                            posProp.setValueAtKey(
+                                                pk,
+                                                pv.length > 2 ? [pv[0] * factor, pv[1] * factor, pv[2] * factor] : [pv[0] * factor, pv[1] * factor]
+                                            );
+                                        }
+                                    } else {
+                                        var pv0 = posProp.value;
+                                        posProp.setValue(
+                                            pv0.length > 2 ? [pv0[0] * factor, pv0[1] * factor, pv0[2] * factor] : [pv0[0] * factor, pv0[1] * factor]
+                                        );
+                                    }
+                                }
                             }
                         }
-                    }
-                }
-
-                return okJson("Đã Rescale (x" + factor + ") cho " + targets.length + " Composition.");
+                        statusLbl.text = "✅ Đã Rescale (x" + factor + ") cho " + targets.length + " Comp.";
+                    });
+                };
                 `
-            );
-        }
+            )
     },
     {
         id: "s3-comp-info",
@@ -1472,9 +1602,9 @@ export const SHEET_3_TOOLS = [
         previewMock: {
             ok: true,
             action: "comp_info",
-            message: "[Preview Mode] Đã đọc thông số Comp mẫu 'NguyenDai_Intro_2026'.",
+            message: "[Preview Mode] Đã đọc thông số Comp mẫu 'QuickForm_Intro_2026'.",
             data: {
-                name: "NguyenDai_Intro_2026",
+                name: "QuickForm_Intro_2026",
                 width: 1920,
                 height: 1080,
                 resolution: "1920 × 1080",
@@ -1517,17 +1647,17 @@ export const SHEET_3_TOOLS = [
         previewMock: {
             ok: true,
             action: "create_text",
-            message: "[Preview Mode] Mô phỏng tạo Text Layer 'DAI MOTION • AE 2026' căn giữa Comp."
+            message: "[Preview Mode] Mô phỏng tạo Text Layer 'QUICK FORM SUITE • AE 2026' căn giữa Comp."
         },
         buildJsx: () =>
             buildSafeJsx(
-                "DAI MOTION: Tạo Text Layer Test",
+                "QUICK FORM SUITE: Tạo Text Layer Test",
                 `
                 var comp = getActiveComp();
                 if (!comp) return errJson("Chưa mở Active Comp. Hãy mở một Composition trước!");
 
-                var txt = comp.layers.addText("DAI MOTION • AE 2026");
-                txt.name = "DAI_MOTION_Test";
+                var txt = comp.layers.addText("QUICK FORM SUITE • AE 2026");
+                txt.name = "QUICKFORM_Test";
 
                 var docProp = txt.property("ADBE Text Properties").property("ADBE Text Document");
                 var doc = docProp.value;

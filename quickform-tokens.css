@@ -1,0 +1,27 @@
+:root {
+  --brand: #34D399;
+  --brand-deep: #16945F;
+  --brand-light: #A7F3D0;
+  --brand-bg: #0B1512;
+  --bg-app: #141414;
+  --bg-topbar: #1A1A1A;
+  --bg-panel: #1E1E1E;
+  --bg-surface: #2B2B2B;
+  --border: #454545;
+  --text-primary: #F5FAF7;
+  --text-secondary: #B0B0B0;
+  --text-muted: #929292;
+  --accent: #34D399;
+  --accent-hover: #6EE7B7;
+  --on-accent: #08251A;
+  --success: #22C55E;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --info: #60A5FA;
+  --accent-soft: rgba(52,211,153,.15);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+}
