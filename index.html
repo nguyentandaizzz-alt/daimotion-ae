@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NguyenDai Motion — AE 2026 Toolkit</title>
+    <meta name="description" content="Bộ công cụ tăng tốc Motion Graphics cho Adobe After Effects (DAI MOTION v2.0) — cập nhật trực tuyến qua GitHub Pages." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Header cố định: Thương hiệu + Đọc nhanh Comp + Trạng thái kết nối + Tìm kiếm -->
+        <header class="top-header">
+            <div class="header-row">
+                <div class="brand">
+                    <span class="brand-bolt" aria-hidden="true">⚡</span>
+                    <h1 class="brand-title">DAI<span class="thin">MOTION</span></h1>
+                </div>
+
+                <div class="header-controls">
+                    <button
+                        id="btn-quick-comp"
+                        class="icon-pill-btn"
+                        type="button"
+                        title="Lấy thông tin Composition hiện tại (Tên, Độ phân giải, FPS)"
+                    >
+                        <span>Comp</span>
+                    </button>
+
+                    <div id="env-pill" class="env-pill" data-mode="checking" role="status" title="Trạng thái kết nối với After Effects CEP">
+                        <span class="env-led"></span>
+                        <span id="env-text">...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input
+                    id="search-input"
+                    class="search-input"
+                    type="text"
+                    placeholder="Tìm nhanh lệnh (xoay, bounce, đồng hồ...)"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+                <button id="btn-clear-search" class="search-clear" type="button" title="Xóa tìm kiếm">×</button>
+            </div>
+        </header>
+
+        <!-- Thẻ hiển thị thông tin Active Composition (mở khi bấm Comp / Info Comp) -->
+        <section id="comp-card" class="comp-card" aria-label="Thông tin Composition hiện tại">
+            <div class="comp-card-top">
+                <span id="comp-name" class="comp-card-name">—</span>
+                <button id="btn-close-comp" class="comp-card-close" type="button" title="Ẩn thẻ thông tin Comp">×</button>
+            </div>
+            <div class="comp-metrics">
+                <div class="comp-metric">
+                    <span class="comp-metric-lbl">Size</span>
+                    <span id="comp-res" class="comp-metric-val">—</span>
+                </div>
+                <div class="comp-metric">
+                    <span class="comp-metric-lbl">FPS</span>
+                    <span id="comp-fps" class="comp-metric-val">—</span>
+                </div>
+                <div class="comp-metric">
+                    <span class="comp-metric-lbl">Dur</span>
+                    <span id="comp-dur" class="comp-metric-val">—</span>
+                </div>
+                <div class="comp-metric">
+                    <span class="comp-metric-lbl">Layers</span>
+                    <span id="comp-layers" class="comp-metric-val">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vùng cuộn chứa toàn bộ các nhóm KEYFAST, Sheet 1, Sheet 2, Sheet 3 -->
+        <main id="tools-workspace" class="tools-scroll">
+            <div id="groups-root"></div>
+            <div id="empty-search" class="empty-search">
+                Không tìm thấy lệnh nào khớp từ khóa.
+            </div>
+        </main>
+
+        <!-- Ngăn kéo Nhật ký Log AE & Xem mã JSX (Bấm thanh trạng thái dưới cùng để bật/tắt) -->
+        <section id="console-drawer" class="console-drawer" aria-label="Nhật ký phản hồi After Effects">
+            <div class="console-toolbar">
+                <span class="console-title">Nhật ký AE • © Đại Nguyễn v2.0</span>
+                <div class="console-actions">
+                    <button id="btn-toggle-jsx" class="mini-action" type="button" title="Xem mã ExtendScript vừa gửi">JSX</button>
+                    <button id="btn-clear-log" class="mini-action" type="button" title="Xóa lịch sử log">Xóa</button>
+                    <button id="btn-close-console" class="mini-action" type="button" title="Thu gọn nhật ký">▼</button>
+                </div>
+            </div>
+            <div id="log-list" class="log-list" aria-live="polite"></div>
+            <pre id="jsx-preview-box" class="jsx-preview-box">// Chưa có lệnh JSX nào được gửi</pre>
+        </section>
+
+        <!-- Thanh trạng thái đáy (đã chừa góc phải cho nút ↻ Update của vỏ CEP) -->
+        <footer id="bottom-bar" class="bottom-bar" data-state="idle">
+            <button id="btn-toggle-console" class="status-trigger" type="button" title="Bấm để mở / đóng Nhật ký AE &amp; Debug">
+                <span class="status-dot"></span>
+                <span id="status-msg" class="status-msg">Sẵn sàng</span>
+                <span class="log-toggle-tag">Log</span>
+            </button>
+        </footer>
+
+        <!-- Modal nhập thông số cho các công cụ có tùy chọn (Lật, Mask, Chớp, Bounce, Đồng hồ, Đếm số...) -->
+        <div id="config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <form id="config-form" class="modal-card">
+                <div class="modal-header">
+                    <h2 id="modal-title" class="modal-title">Tùy chọn công cụ</h2>
+                    <button id="btn-modal-close" class="modal-close" type="button" aria-label="Đóng">×</button>
+                </div>
+                <div id="modal-fields" class="modal-body"></div>
+                <div class="modal-footer">
+                    <button id="btn-modal-cancel" class="btn-modal btn-modal--cancel" type="button">Hủy</button>
+                    <button id="btn-modal-submit" class="btn-modal btn-modal--submit" type="submit">Áp dụng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

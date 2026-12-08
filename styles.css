@@ -1,0 +1,958 @@
+/* ==========================================================================
+   NguyenDai Motion - AE (DAI MOTION v2.0)
+   Adobe After Effects 2026 Dark Mode Design System (#1e1e1e)
+   Responsive for narrow dockable CEP panels (250px – 400px) & Browser Preview
+   ========================================================================== */
+
+:root {
+    --ae-bg: #1e1e1e;
+    --ae-header-bg: #19191a;
+    --ae-surface: #262628;
+    --ae-surface-hover: #303134;
+    --ae-surface-active: #1c1c1e;
+    --ae-well: #141415;
+
+    --ae-border: #333438;
+    --ae-border-subtle: #292a2d;
+    --ae-border-strong: #46484d;
+
+    --ae-text: #e4e4e6;
+    --ae-text-sec: #9ca0a8;
+    --ae-text-muted: #686c73;
+
+    /* Adobe Blue + Technical Cyan Accent */
+    --ae-accent: #2d8ceb;
+    --ae-accent-hover: #429bf4;
+    --ae-accent-soft: rgba(45, 140, 235, 0.15);
+    --ae-cyan: #2cc7db;
+
+    /* Status Semantic Tokens */
+    --ae-success: #2fb872;
+    --ae-success-soft: rgba(47, 184, 114, 0.15);
+    --ae-warn: #e68619;
+    --ae-warn-soft: rgba(230, 134, 25, 0.16);
+    --ae-danger: #e34850;
+    --ae-danger-soft: rgba(227, 72, 80, 0.16);
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100%;
+    background-color: var(--ae-bg);
+    color: var(--ae-text);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.4;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Custom slim AE scrollbar */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #393a3e;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4e5056;
+}
+
+/* Main App Container: fills 100% height in AE panel, centered cleanly on wide desktop browser */
+.app-shell {
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--ae-bg);
+    position: relative;
+}
+
+@media (min-width: 460px) {
+    body {
+        background-color: #151516;
+    }
+    .app-shell {
+        border-left: 1px solid var(--ae-border-subtle);
+        border-right: 1px solid var(--ae-border-subtle);
+    }
+}
+
+/* ==========================================================================
+   TOP STICKY HEADER & SEARCH BAR
+   ========================================================================== */
+.top-header {
+    background-color: var(--ae-header-bg);
+    border-bottom: 1px solid var(--ae-border);
+    padding: 9px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+    z-index: 20;
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    user-select: none;
+}
+
+.brand-bolt {
+    color: var(--ae-cyan);
+    font-size: 13px;
+    line-height: 1;
+}
+
+.brand-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.brand-title .thin {
+    font-weight: 400;
+    color: var(--ae-text-sec);
+    margin-left: 1px;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.icon-pill-btn {
+    height: 21px;
+    padding: 0 7px;
+    background-color: var(--ae-surface);
+    color: var(--ae-text-sec);
+    border: 1px solid var(--ae-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-pill-btn:hover {
+    background-color: var(--ae-surface-hover);
+    color: #ffffff;
+    border-color: var(--ae-border-strong);
+}
+
+.env-pill {
+    height: 21px;
+    padding: 0 7px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--ae-border);
+    background-color: var(--ae-surface);
+    color: var(--ae-text-sec);
+    font-size: 10px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    user-select: none;
+}
+
+.env-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--ae-text-muted);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.env-pill[data-mode="ae"] {
+    background-color: var(--ae-success-soft);
+    border-color: rgba(47, 184, 114, 0.35);
+    color: #84e6b2;
+}
+
+.env-pill[data-mode="ae"] .env-led {
+    background-color: var(--ae-success);
+}
+
+.env-pill[data-mode="preview"] {
+    background-color: var(--ae-warn-soft);
+    border-color: rgba(230, 134, 25, 0.4);
+    color: #f6ba6f;
+}
+
+.env-pill[data-mode="preview"] .env-led {
+    background-color: var(--ae-warn);
+}
+
+.env-pill.flash .env-led {
+    background-color: #ffffff;
+    transform: scale(1.35);
+}
+
+/* Search Input */
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 8px;
+    width: 12px;
+    height: 12px;
+    color: var(--ae-text-muted);
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    height: 26px;
+    padding: 0 24px 0 26px;
+    background-color: var(--ae-well);
+    border: 1px solid var(--ae-border);
+    border-radius: var(--radius-sm);
+    color: var(--ae-text);
+    font-family: inherit;
+    font-size: 11.5px;
+    outline: none;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.search-input::placeholder {
+    color: var(--ae-text-muted);
+}
+
+.search-input:focus {
+    border-color: var(--ae-accent);
+    background-color: #111112;
+}
+
+.search-clear {
+    display: none;
+    position: absolute;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ae-text-sec);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.search-clear.visible {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-clear:hover {
+    background-color: var(--ae-surface-hover);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   COMP INFO INSPECTOR CARD (Collapsible)
+   ========================================================================== */
+.comp-card {
+    display: none;
+    margin: 8px 10px 0;
+    padding: 8px 9px;
+    background-color: #22252a;
+    border: 1px solid #334860;
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+}
+
+.comp-card.visible {
+    display: block;
+}
+
+.comp-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.comp-card-name {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.comp-card-close {
+    border: none;
+    background: transparent;
+    color: var(--ae-text-sec);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 3px;
+}
+
+.comp-card-close:hover {
+    color: #ffffff;
+}
+
+.comp-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.comp-metric {
+    background-color: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+}
+
+.comp-metric-lbl {
+    font-size: 9px;
+    color: var(--ae-text-sec);
+    text-transform: uppercase;
+}
+
+.comp-metric-val {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #93caff;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   MAIN SCROLLABLE TOOLS WORKSPACE
+   ========================================================================== */
+.tools-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tool-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tool-group.hidden {
+    display: none;
+}
+
+.group-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+
+.group-icon {
+    color: var(--ae-cyan);
+    font-size: 10.5px;
+    line-height: 1;
+}
+
+.group-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ae-text);
+}
+
+.group-sub {
+    font-size: 9.5px;
+    color: var(--ae-text-muted);
+}
+
+.group-divider {
+    flex: 1;
+    height: 1px;
+    background-color: var(--ae-border-subtle);
+}
+
+/* KEYFAST 4-Column Tactile Grid (20 quick commands paired side-by-side) */
+.grid-keyfast {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.kf-btn {
+    height: 40px;
+    padding: 3px 2px;
+    background-color: var(--ae-surface);
+    border: 1px solid var(--ae-border);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    color: var(--ae-text);
+    font-family: inherit;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
+}
+
+.kf-btn:hover:not(:disabled) {
+    background-color: var(--ae-surface-hover);
+    border-color: var(--ae-accent);
+    color: #ffffff;
+}
+
+.kf-btn:active:not(:disabled),
+.kf-btn.triggered {
+    background-color: var(--ae-accent);
+    border-color: var(--ae-accent-hover);
+    color: #ffffff;
+    transform: translateY(0.5px);
+}
+
+.kf-btn--warn:hover:not(:disabled) {
+    border-color: var(--ae-warn);
+    color: #ffd099;
+}
+
+.kf-symbol {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    font-family: var(--font-mono);
+}
+
+.kf-label {
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--ae-text-sec);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.kf-btn:hover .kf-label,
+.kf-btn.triggered .kf-label {
+    color: inherit;
+}
+
+/* Sheet 1, 2, 3 Rectangular Command Grid (2 cols at 250px, 3 cols at 340px+) */
+.grid-sheet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 5px;
+}
+
+.sheet-btn {
+    height: 31px;
+    padding: 0 8px;
+    background-color: var(--ae-surface);
+    border: 1px solid var(--ae-border);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    color: #d5d7dc;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
+}
+
+.sheet-btn:hover:not(:disabled) {
+    background-color: var(--ae-surface-hover);
+    border-color: #52555c;
+    color: #ffffff;
+}
+
+.sheet-btn:active:not(:disabled),
+.sheet-btn.triggered {
+    background-color: var(--ae-accent);
+    border-color: var(--ae-accent-hover);
+    color: #ffffff;
+    transform: translateY(0.5px);
+}
+
+.sheet-btn--accent {
+    background-color: #203142;
+    border-color: #2c557d;
+    color: #b5dbff;
+}
+
+.sheet-btn--accent:hover:not(:disabled) {
+    background-color: #263d54;
+    border-color: var(--ae-accent);
+    color: #ffffff;
+}
+
+.sheet-btn-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    text-align: left;
+}
+
+/* Tiny badge indicating button opens parameter options */
+.cfg-dot {
+    font-size: 10px;
+    color: var(--ae-text-muted);
+    flex-shrink: 0;
+}
+
+.kf-btn .cfg-dot {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 8px;
+}
+
+.sheet-btn:hover .cfg-dot,
+.kf-btn:hover .cfg-dot {
+    color: var(--ae-cyan);
+}
+
+.kf-btn:disabled,
+.sheet-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.empty-search {
+    display: none;
+    padding: 22px 12px;
+    text-align: center;
+    color: var(--ae-text-muted);
+    background-color: var(--ae-well);
+    border: 1px dashed var(--ae-border);
+    border-radius: var(--radius-md);
+    font-size: 11.5px;
+}
+
+.empty-search.visible {
+    display: block;
+}
+
+/* ==========================================================================
+   BOTTOM STATUS FOOTER & COLLAPSIBLE AE CONSOLE DRAWER
+   (padding-right trên thanh đáy chừa đúng vị trí cho nút ↻ Update của vỏ CEP)
+   ========================================================================== */
+.console-drawer {
+    display: none;
+    flex-direction: column;
+    max-height: 195px;
+    background-color: var(--ae-well);
+    border-top: 1px solid var(--ae-border);
+    flex-shrink: 0;
+}
+
+.console-drawer.open {
+    display: flex;
+}
+
+.console-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    background-color: #19191b;
+    border-bottom: 1px solid var(--ae-border-subtle);
+}
+
+.console-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ae-text-sec);
+}
+
+.console-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.mini-action {
+    padding: 1px 6px;
+    height: 19px;
+    background: transparent;
+    border: 1px solid var(--ae-border);
+    border-radius: 3px;
+    color: var(--ae-text-sec);
+    font-family: inherit;
+    font-size: 9.5px;
+    cursor: pointer;
+}
+
+.mini-action:hover {
+    background-color: var(--ae-surface-hover);
+    color: #ffffff;
+}
+
+.mini-action.active {
+    background-color: var(--ae-accent-soft);
+    border-color: var(--ae-accent);
+    color: #8cc8ff;
+}
+
+.log-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.log-item {
+    padding: 3px 6px;
+    border-left: 2px solid var(--ae-border-strong);
+    background-color: rgba(255, 255, 255, 0.02);
+    border-radius: 2px;
+    word-break: break-word;
+}
+
+.log-item--success {
+    border-left-color: var(--ae-success);
+}
+
+.log-item--preview {
+    border-left-color: var(--ae-warn);
+    color: #f0c999;
+}
+
+.log-item--error {
+    border-left-color: var(--ae-danger);
+    background-color: var(--ae-danger-soft);
+    color: #ffa5a9;
+}
+
+.log-ts {
+    color: var(--ae-text-muted);
+    margin-right: 5px;
+}
+
+.jsx-preview-box {
+    display: none;
+    max-height: 105px;
+    overflow: auto;
+    padding: 6px 8px;
+    border-top: 1px solid var(--ae-border-subtle);
+    background-color: #101011;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #9cdcfe;
+    white-space: pre;
+}
+
+.jsx-preview-box.visible {
+    display: block;
+}
+
+/* Bottom Status Bar */
+.bottom-bar {
+    height: 38px;
+    padding: 0 82px 0 10px; /* Chừa góc phải dưới cho nút ↻ Update của cep-wrapper */
+    background-color: var(--ae-header-bg);
+    border-top: 1px solid var(--ae-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 20;
+}
+
+.status-trigger {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0 6px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ae-text-sec);
+    font-family: inherit;
+    font-size: 10.5px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-trigger:hover {
+    background-color: var(--ae-surface);
+    color: var(--ae-text);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--ae-text-muted);
+    flex-shrink: 0;
+}
+
+.bottom-bar[data-state="running"] .status-dot {
+    background-color: var(--ae-accent);
+}
+
+.bottom-bar[data-state="success"] .status-dot {
+    background-color: var(--ae-success);
+}
+
+.bottom-bar[data-state="preview"] .status-dot {
+    background-color: var(--ae-warn);
+}
+
+.bottom-bar[data-state="error"] .status-dot {
+    background-color: var(--ae-danger);
+}
+
+.bottom-bar[data-state="error"] .status-msg {
+    color: #ff9ca1;
+}
+
+.status-msg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.log-toggle-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ae-text-muted);
+    padding: 1px 5px;
+    border: 1px solid var(--ae-border);
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   PARAMETER CONFIGURATION MODAL (Thay thế hộp thoại ScriptUI xám cũ của AE)
+   ========================================================================== */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 340px;
+    background-color: #242528;
+    border: 1px solid var(--ae-border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    padding: 9px 12px;
+    background-color: #1c1d1f;
+    border-bottom: 1px solid var(--ae-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.modal-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    color: var(--ae-text-sec);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: #ffffff;
+}
+
+.modal-body {
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 68vh;
+    overflow-y: auto;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-field--checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    padding-top: 2px;
+}
+
+.field-label {
+    font-size: 11px;
+    color: var(--ae-text-sec);
+}
+
+.form-field--checkbox .field-label {
+    color: var(--ae-text);
+    cursor: pointer;
+}
+
+.field-input,
+.field-select {
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    background-color: var(--ae-well);
+    border: 1px solid var(--ae-border-strong);
+    border-radius: var(--radius-sm);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 11.5px;
+    outline: none;
+}
+
+.field-input:focus,
+.field-select:focus {
+    border-color: var(--ae-accent);
+}
+
+.field-checkbox {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--ae-accent);
+    cursor: pointer;
+}
+
+.modal-footer {
+    padding: 8px 12px;
+    background-color: #1c1d1f;
+    border-top: 1px solid var(--ae-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.btn-modal {
+    height: 27px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-modal--cancel {
+    background-color: var(--ae-surface);
+    border: 1px solid var(--ae-border-strong);
+    color: var(--ae-text-sec);
+}
+
+.btn-modal--cancel:hover {
+    background-color: var(--ae-surface-hover);
+    color: #ffffff;
+}
+
+.btn-modal--submit {
+    background-color: var(--ae-accent);
+    border: 1px solid var(--ae-accent-hover);
+    color: #ffffff;
+}
+
+.btn-modal--submit:hover {
+    background-color: var(--ae-accent-hover);
+}
