@@ -7,7 +7,7 @@
  * (`new Window("palette", ...)`) ngoài Dock Panel và LUÔN GIỮ MỞ sau khi bấm Chạy giống bản Local.
  */
 
-import { buildSafeJsx, buildFloatingPaletteJsx } from "./helpers.js";
+import { buildSafeJsx, buildFloatingPaletteJsx } from "./helpers.js?v=3.3.0";
 
 // ============================================================================
 // SHEET 1: MOTION, MASK, 3D & AUDIO (9 TOOLS)
@@ -91,7 +91,7 @@ export const SHEET_1_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Sẵn sàng (cửa sổ giữ mở để dùng liên tục).");
 
-                btnClose.onClick = function () { win.close(); };
+                btnClose.onClick = function () { closePalette(); };
 
                 btnApply.onClick = function () {
                     var comp = getActiveComp();
@@ -390,7 +390,7 @@ export const SHEET_1_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 applyBtn.onClick = function () {
                     var comp = getActiveComp();
@@ -809,7 +809,7 @@ export const SHEET_2_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Tự hủy Easy Ease → Linear trước khi gán Bounce.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 okBtn.onClick = function () {
                     var comp = getActiveComp();
@@ -958,7 +958,7 @@ export const SHEET_2_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Di chuyển Playhead và bấm để thêm điểm rung.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 okBtn.onClick = function () {
                     var comp = getActiveComp();
@@ -1049,7 +1049,7 @@ export const SHEET_2_TOOLS = [
                     if (c) nameInput.text = c.name + "_copy";
                 };
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 okBtn.onClick = function () {
                     var comp = getActiveComp();
@@ -1125,7 +1125,7 @@ export const SHEET_2_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 okBtn.onClick = function () {
                     var comp = getActiveComp();
@@ -1299,7 +1299,7 @@ export const SHEET_3_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Tự tạo và mở Comp 'ĐỒNG HỒ SỐ'.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 okBtn.onClick = function () {
                     var totalInput = parseNum(timeInput.text, 0);
@@ -1396,7 +1396,7 @@ export const SHEET_3_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Tạo Text + Null Slider căn giữa Active Comp.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 okBtn.onClick = function () {
                     var comp = getActiveComp();
@@ -1502,7 +1502,7 @@ export const SHEET_3_TOOLS = [
 
                 var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 
-                closeBtn.onClick = function () { win.close(); };
+                closeBtn.onClick = function () { closePalette(); };
 
                 runBtn.onClick = function () {
                     if (!app.project) {

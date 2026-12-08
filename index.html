@@ -3,37 +3,82 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>QUICK FORM SUITE — After Effects 2026</title>
     <meta name="description" content="QUICK FORM SUITE — Bộ công cụ sáng tạo Motion Graphics chuyên nghiệp cho Adobe After Effects 2026." />
     <link rel="icon" type="image/svg+xml" href="./QuickForm-icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- Inline anti-FOUC guard: khóa cứng kích thước SVG & ẩn khung cho tới khi CSS mới tải xong 100% -->
+    <style>
+        html, body { background: #141414; color: #F5FAF7; margin: 0; padding: 0; overflow: hidden; }
+        svg.brand-mark { width: 22px; height: 22px; max-width: 22px; max-height: 22px; }
+        svg.search-icon { width: 12px; height: 12px; }
+        .app-shell { opacity: 0; transition: opacity 0.12s ease; }
+        .app-shell.css-ready { opacity: 1; }
+    </style>
+
+    <!-- Tự động gắn ?t=... chống dính cache CEF của After Effects cho cả CSS -->
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var bust = params.get("t") || String(Date.now());
+            window.__QF_BUST = bust;
+
+            var link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = "./styles.css?t=" + encodeURIComponent(bust);
+            link.onload = function () {
+                var shell = document.getElementById("app-shell");
+                if (shell) shell.classList.add("css-ready");
+            };
+            link.onerror = function () {
+                var shell = document.getElementById("app-shell");
+                if (shell) shell.classList.add("css-ready");
+            };
+            document.head.appendChild(link);
+
+            setTimeout(function () {
+                var shell = document.getElementById("app-shell");
+                if (shell) shell.classList.add("css-ready");
+            }, 350);
+        })();
+    </script>
 </head>
 <body>
-    <div class="app-shell">
-        <!-- Topbar chuẩn QuickForm Brand OS -->
+    <div id="app-shell" class="app-shell">
+        <!-- Topbar gọn sắc nét chuẩn QuickForm Suite -->
         <header class="top-header">
             <div class="header-row">
                 <div class="brand-lockup">
-                    <!-- Biểu tượng 4 cánh giao nhau chuẩn QuickForm Masterbrand (24px, giữ nguyên tỉ lệ 1:1) -->
-                    <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+                    <svg
+                        class="brand-mark"
+                        width="22"
+                        height="22"
+                        style="width:22px;height:22px;flex-shrink:0;"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 256 256"
+                        aria-hidden="true"
+                    >
                         <defs>
                             <linearGradient id="qf-bg" x2="0" y2="1">
                                 <stop stop-color="#152A22" />
                                 <stop offset="1" stop-color="#091310" />
                             </linearGradient>
                         </defs>
-                        <rect x="8" y="8" width="240" height="240" rx="57" fill="url(#qf-bg)" stroke="#34D399" stroke-width="7" />
+                        <rect x="8" y="8" width="240" height="240" rx="57" fill="url(#qf-bg)" stroke="#34D399" stroke-width="8" />
                         <circle cx="100" cy="100" r="43" fill="#49CE99" opacity=".92" />
                         <circle cx="156" cy="100" r="43" fill="#49CE99" opacity=".86" />
                         <circle cx="100" cy="156" r="43" fill="#16945F" opacity=".92" />
                         <circle cx="156" cy="156" r="43" fill="#16945F" opacity=".86" />
                     </svg>
                     <div class="brand-wordmark">
-                        <h1 class="brand-name">QUICK FORM</h1>
-                        <span class="brand-sub">SUITE</span>
+                        <h1 class="brand-name">QuickForm</h1>
+                        <span class="brand-badge">SUITE</span>
                     </div>
                 </div>
 
@@ -42,20 +87,20 @@
                         id="btn-quick-comp"
                         class="qf-secondary-pill"
                         type="button"
-                        title="Lấy thông tin Composition hiện tại (Tên, Độ phân giải, FPS)"
+                        title="Đọc thông tin Composition hiện tại (Tên, Độ phân giải, FPS)"
                     >
                         <span>Comp</span>
                     </button>
 
                     <div id="env-pill" class="status-pill" data-mode="checking" role="status" title="Trạng thái kết nối với After Effects CEP">
-                        <span id="env-icon">i</span>
-                        <span id="env-text">Checking</span>
+                        <span class="status-dot-led"></span>
+                        <span id="env-text">AE...</span>
                     </div>
                 </div>
             </div>
 
             <div class="search-box">
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg class="search-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="M20 20l-3.5-3.5"></path>
                 </svg>
@@ -99,7 +144,7 @@
 
         <!-- Vùng cuộn chứa toàn bộ các nhóm KEYFAST, Sheet 1, Sheet 2, Sheet 3 -->
         <main id="tools-workspace" class="tools-scroll">
-            <div id="groups-root" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <div id="groups-root" style="display:flex;flex-direction:column;gap:11px;"></div>
             <div id="empty-search" class="empty-search">
                 Không tìm thấy lệnh nào khớp từ khóa.
             </div>
@@ -122,13 +167,17 @@
         <!-- Thanh trạng thái đáy -->
         <footer id="bottom-bar" class="bottom-bar" data-state="idle">
             <button id="btn-toggle-console" class="status-trigger" type="button" title="Bấm để mở / đóng Nhật ký AE &amp; Debug">
-                <span id="status-icon" class="status-icon">i</span>
+                <span class="status-dot"></span>
                 <span id="status-msg" class="status-msg">Sẵn sàng</span>
                 <span class="log-toggle-tag">Log</span>
             </button>
         </footer>
     </div>
 
-    <script type="module" src="./app.js"></script>
+    <!-- Tự động gắn ?t=... chống dính cache CEF cho toàn bộ cây JS Module -->
+    <script type="module">
+        const bust = window.__QF_BUST || Date.now();
+        import(`./app.js?t=${encodeURIComponent(bust)}`);
+    </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
  * lỗi Lật Layer đang có keyframe, lỗi xóa nhầm hình vẽ Shape Layer khi Reset...) đã được xử lý triệt để.
  */
 
-import { buildSafeJsx, buildFloatingPaletteJsx } from "./helpers.js";
+import { buildSafeJsx, buildFloatingPaletteJsx } from "./helpers.js?v=3.3.0";
 
 /**
  * Tạo JSX dịch chuyển 500px theo trục X hoặc Y về vị trí gốc (Easy Ease 80/80, hỗ trợ cả Separate Dimensions & 3D)
@@ -658,6 +658,10 @@ export const KEYFAST_TOOLS = [
                 btnH.preferredSize.height = 28;
                 btnV.preferredSize.height = 28;
                 btnB.preferredSize.height = 28;
+
+                var btnClose = btnGrp.add("button", undefined, "Đóng");
+                btnClose.preferredSize.height = 26;
+                btnClose.onClick = function () { closePalette(); };
 
                 var statusLbl = win.add("statictext", undefined, "Sẵn sàng.");
 

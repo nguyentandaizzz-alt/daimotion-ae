@@ -1,13 +1,5 @@
 /**
  * scripts/helpers.js — Các hàm tiện ích tạo mã ExtendScript (chuẩn ES3) an toàn cho After Effects.
- *
- * Bao gồm:
- * 1. `buildSafeJsx(undoTitle, bodyEs3Code)` cho các lệnh chạy trực tiếp 1-click.
- * 2. `buildFloatingPaletteJsx(paletteKey, windowTitle, builderEs3Code)` cho các công cụ có bảng Setting nổi
- *    (`new Window("palette", ...)`):
- *    - Tách rời hoàn toàn khỏi Dock Panel CEP (kéo thả tự do trên màn hình AE).
- *    - Giữ mở liên tục sau khi bấm Chạy/Áp dụng (không bị tự tắt như dialog/modal).
- *    - Lưu tham chiếu vào `$.global.__DAIMOTION_PALETTES` để không bị Garbage Collector thu hồi và không mở trùng nhiều cửa sổ.
  */
 
 export const JSX_CORE_HELPERS = `
@@ -68,9 +60,6 @@ function parseNum(str, fallback) {
 }
 `;
 
-/**
- * Bọc lệnh chạy nhanh 1-click trong IIFE có sẵn try/catch/finally Undo Group
- */
 export function buildSafeJsx(undoTitle, bodyEs3Code) {
     const safeUndo = undoTitle ? String(undoTitle).replace(/\\/g, "\\\\").replace(/"/g, '\\"') : "";
     return `(function () {
@@ -90,8 +79,9 @@ ${JSX_CORE_HELPERS}
 }
 
 /**
- * Tạo cửa sổ ScriptUI nổi (new Window("palette", ...)) độc lập ngoài Dock Panel,
- * luôn giữ hiển thị sau khi bấm Chạy giống bản Local gốc của người dùng.
+ * Tạo & quản lý cửa sổ ScriptUI nổi (new Window("palette", ...)) trên Windows / macOS AE 2026:
+ * - Tự ghi nhớ vị trí kéo thả trên màn hình và giữ mở liên tục sau khi bấm Chạy.
+ * - Dùng `win.hide()` khi bấm Đóng để tương thích hoàn toàn với CEP trên Windows.
  */
 export function buildFloatingPaletteJsx(paletteKey, windowTitle, builderEs3Code) {
     const safeKey = JSON.stringify(String(paletteKey));
@@ -104,11 +94,15 @@ ${JSX_CORE_HELPERS}
             $.global.__QUICKFORM_PALETTES = {};
         }
 
-        // Nếu bảng setting này đang mở sẵn thì đóng bản cũ để đưa bản mới lên trên cùng (tránh trùng cửa sổ)
         var existingWin = $.global.__QUICKFORM_PALETTES[${safeKey}];
         if (existingWin) {
-            try { existingWin.close(); } catch (eCloseOld) {}
-            $.global.__QUICKFORM_PALETTES[${safeKey}] = null;
+            try {
+                existingWin.show();
+                existingWin.active = true;
+                return okJson("Đã hiển thị bảng Setting: " + ${safeTitle});
+            } catch (eReuse) {
+                $.global.__QUICKFORM_PALETTES[${safeKey}] = null;
+            }
         }
 
         var win = new Window("palette", ${safeTitle}, undefined, { resizeable: false });
@@ -119,10 +113,14 @@ ${JSX_CORE_HELPERS}
 
         $.global.__QUICKFORM_PALETTES[${safeKey}] = win;
         win.onClose = function () {
-            $.global.__DAIMOTION_PALETTES[${safeKey}] = null;
+            $.global.__QUICKFORM_PALETTES[${safeKey}] = null;
+            return true;
         };
 
-        // Helper tạo 1 dòng Label + EditText gọn đẹp trong ScriptUI
+        function closePalette() {
+            try { win.hide(); } catch (eH) {}
+        }
+
         function addInputRow(parent, labelText, defaultText, labelWidth, inputChars) {
             var row = parent.add("group");
             row.orientation = "row";
@@ -135,7 +133,6 @@ ${JSX_CORE_HELPERS}
             return edt;
         }
 
-        // Helper chạy logic thay đổi AE có bảo vệ Undo Group an toàn bên trong sự kiện onClick
         function runWithUndo(undoName, fn) {
             var opened = false;
             try {
@@ -156,6 +153,7 @@ ${JSX_CORE_HELPERS}
         win.layout.layout(true);
         win.center();
         win.show();
+        win.active = true;
 
         return okJson("Đã mở bảng Setting nổi: " + ${safeTitle});
     } catch (__err) {

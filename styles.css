@@ -1,9 +1,39 @@
 /* ==========================================================================
-   QUICK FORM SUITE — Adobe After Effects 2026 Motion Toolkit
-   Built strictly on QuickForm Brand OS v1.0 (Emerald × Dark Cinematic)
+   QUICK FORM SUITE — Adobe After Effects 2026 Motion Toolkit (v3.3)
+   QuickForm Brand OS (Emerald × Dark Cinematic) — Precision Dockable UI
    ========================================================================== */
 
-@import url("./quickform-tokens.css");
+:root {
+    /* Official QuickForm Brand OS v1.0 Tokens (Inlined to prevent @import cache lag) */
+    --brand: #34D399;
+    --brand-deep: #16945F;
+    --brand-light: #A7F3D0;
+    --brand-bg: #0B1512;
+    --bg-app: #141414;
+    --bg-topbar: #1A1A1A;
+    --bg-panel: #1E1E1E;
+    --bg-surface: #252726;
+    --bg-surface-hover: #1B2D25;
+    --border: #363A38;
+    --border-strong: #454A47;
+    --text-primary: #F5FAF7;
+    --text-secondary: #B0B5B2;
+    --text-muted: #828885;
+    --accent: #34D399;
+    --accent-hover: #6EE7B7;
+    --on-accent: #08251A;
+    --success: #22C55E;
+    --warning: #FBBF24;
+    --danger: #F87171;
+    --info: #60A5FA;
+    --accent-soft: rgba(52, 211, 153, 0.14);
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
 
 *,
 *::before,
@@ -20,32 +50,30 @@ body {
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.4;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
 }
 
-/* Slim dark scrollbar */
 ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--bg-app);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #353535;
-    border-radius: 4px;
+    background: #333836;
+    border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--brand-deep);
 }
 
-/* Main Panel Container (250px–440px dockable panel & desktop preview) */
+/* Main App Shell */
 .app-shell {
     width: 100%;
     max-width: 440px;
@@ -62,53 +90,65 @@ body {
         background-color: var(--brand-bg);
     }
     .app-shell {
-        border-left: 1px solid #29483c;
-        border-right: 1px solid #29483c;
-        box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+        border-left: 1px solid #23382F;
+        border-right: 1px solid #23382F;
+        box-shadow: 0 0 36px rgba(0, 0, 0, 0.6);
     }
 }
 
 /* ==========================================================================
-   TOPBAR (QuickForm Brand OS .bar style)
+   COMPACT TOPBAR & SEARCH
    ========================================================================== */
 .top-header {
+    position: relative;
     background-color: var(--bg-topbar);
-    border-bottom: 1px solid #2c2c2c;
-    padding: 10px 10px 9px;
+    border-bottom: 1px solid #282C2A;
+    padding: 8px 10px 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     flex-shrink: 0;
     z-index: 20;
+}
+
+.top-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.55) 50%, transparent 100%);
 }
 
 .header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
 }
 
 .brand-lockup {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-width: 0;
     user-select: none;
 }
 
-/* Icon tối thiểu 16px, ưu tiên 24px — giữ nguyên tỷ lệ 1:1 chuẩn Brand OS */
 .brand-mark {
-    width: 24px;
-    height: 24px;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px;
+    max-width: 22px;
     flex-shrink: 0;
     display: block;
 }
 
 .brand-wordmark {
     display: flex;
-    flex-direction: column;
-    line-height: 1.05;
+    align-items: center;
+    gap: 5px;
     min-width: 0;
 }
 
@@ -120,56 +160,54 @@ body {
     white-space: nowrap;
 }
 
-.brand-sub {
-    font-size: 9px;
+.brand-badge {
+    font-size: 8.5px;
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     color: var(--brand);
+    background-color: rgba(52, 211, 153, 0.11);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    padding: 1.5px 5px;
+    border-radius: 4px;
     text-transform: uppercase;
-    margin-top: 1px;
+    line-height: 1.2;
 }
 
 .header-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
 }
 
 .qf-secondary-pill {
-    height: 24px;
-    padding: 0 8px;
+    height: 22px;
+    padding: 0 7px;
     background-color: var(--bg-surface);
-    color: var(--text-primary);
+    color: var(--text-secondary);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 5px;
     font-family: inherit;
-    font-size: 11px;
-    font-weight: 500;
+    font-size: 10px;
+    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    transition: all 0.12s ease;
 }
 
 .qf-secondary-pill:hover {
     border-color: var(--accent);
-    background-color: var(--accent-soft);
-    color: var(--brand-light);
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
 }
 
-.qf-secondary-pill:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-}
-
-/* Status Pill with Icon + Label per QuickForm Brand OS */
 .status-pill {
-    height: 24px;
-    padding: 0 8px;
+    height: 22px;
+    padding: 0 7px;
     border-radius: 5px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -178,29 +216,48 @@ body {
     white-space: nowrap;
     background-color: var(--bg-surface);
     color: var(--text-secondary);
-    border: 1px solid transparent;
+    border: 1px solid var(--border);
     transition: transform 0.12s ease, background-color 0.14s ease;
 }
 
+.status-dot-led {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+}
+
 .status-pill[data-mode="ae"] {
-    background-color: rgba(34, 197, 94, 0.14);
+    background-color: rgba(34, 197, 94, 0.12);
     color: #86EFAC;
-    border-color: rgba(52, 211, 153, 0.28);
+    border-color: rgba(52, 211, 153, 0.3);
+}
+
+.status-pill[data-mode="ae"] .status-dot-led {
+    background-color: var(--brand);
 }
 
 .status-pill[data-mode="preview"] {
-    background-color: rgba(251, 191, 36, 0.14);
+    background-color: rgba(251, 191, 36, 0.12);
     color: var(--warning);
     border-color: rgba(251, 191, 36, 0.28);
 }
 
-.status-pill.flash {
-    background-color: var(--accent);
-    color: var(--on-accent);
-    transform: scale(1.04);
+.status-pill[data-mode="preview"] .status-dot-led {
+    background-color: var(--warning);
 }
 
-/* Search Bar */
+.status-pill.flash {
+    background-color: var(--accent);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+}
+
+.status-pill.flash .status-dot-led {
+    background-color: var(--on-accent);
+}
+
+/* Search Input */
 .search-box {
     position: relative;
     display: flex;
@@ -209,45 +266,44 @@ body {
 
 .search-icon {
     position: absolute;
-    left: 9px;
-    width: 13px;
-    height: 13px;
+    left: 8px;
+    width: 12px !important;
+    height: 12px !important;
     color: var(--text-muted);
     pointer-events: none;
 }
 
 .search-input {
     width: 100%;
-    height: 28px;
-    padding: 0 26px 0 28px;
-    background-color: var(--bg-panel);
-    border: 1px solid #353535;
+    height: 25px;
+    padding: 0 24px 0 25px;
+    background-color: #101211;
+    border: 1px solid #2C302E;
     border-radius: var(--radius-md);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 11px;
     outline: none;
-    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .search-input::placeholder {
-    color: var(--text-muted);
+    color: #676D6A;
 }
 
 .search-input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18);
-    background-color: #161c19;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.15);
 }
 
 .search-clear {
     display: none;
     position: absolute;
-    right: 5px;
-    width: 19px;
-    height: 19px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
     border: none;
-    border-radius: var(--radius-sm);
+    border-radius: 4px;
     background: transparent;
     color: var(--text-secondary);
     font-size: 13px;
@@ -267,14 +323,14 @@ body {
 }
 
 /* ==========================================================================
-   COMP INFO INSPECTOR CARD (QuickForm #13211b / #29483c Emerald Surface)
+   COMP INFO INSPECTOR CARD
    ========================================================================== */
 .comp-card {
     display: none;
-    margin: 8px 10px 0;
-    padding: 9px 10px;
-    background-color: #13211b;
-    border: 1px solid #29483c;
+    margin: 7px 10px 0;
+    padding: 8px 9px;
+    background-color: #111F1A;
+    border: 1px solid #27483B;
     border-radius: var(--radius-md);
     flex-shrink: 0;
 }
@@ -288,12 +344,12 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .comp-card-name {
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-primary);
     overflow: hidden;
@@ -308,24 +364,20 @@ body {
     font-size: 14px;
     line-height: 1;
     cursor: pointer;
-    padding: 0 4px;
-}
-
-.comp-card-close:hover {
-    color: #ffffff;
+    padding: 0 3px;
 }
 
 .comp-metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
+    gap: 4px;
 }
 
 .comp-metric {
-    background-color: var(--brand-bg);
-    border: 1px solid rgba(52, 211, 153, 0.2);
-    border-radius: 6px;
-    padding: 4px 7px;
+    background-color: rgba(9, 19, 16, 0.75);
+    border: 1px solid rgba(52, 211, 153, 0.18);
+    border-radius: 4px;
+    padding: 3px 6px;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -333,24 +385,22 @@ body {
 }
 
 .comp-metric-lbl {
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 600;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 
 .comp-metric-val {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 600;
     color: var(--brand-light);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 }
 
 /* ==========================================================================
-   MAIN SCROLLABLE TOOLS WORKSPACE
+   CLEAN WORKSPACE & EYEBROW GROUP HEADERS (No Bulky Double-Nested Cards)
    ========================================================================== */
 .tools-scroll {
     flex: 1;
@@ -358,17 +408,13 @@ body {
     padding: 8px 10px 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
 }
 
 .tool-group {
-    background-color: var(--bg-panel);
-    border: 1px solid #2d2d2d;
-    border-radius: var(--radius-lg);
-    padding: 9px 9px 10px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
 }
 
 .tool-group.hidden {
@@ -378,40 +424,61 @@ body {
 .group-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 6px;
     user-select: none;
-    padding: 0 2px;
 }
 
-/* QuickForm Brand OS .eyebrow typography */
+.group-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+    background-color: var(--brand);
+    flex-shrink: 0;
+}
+
 .group-eyebrow {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--brand);
+    white-space: nowrap;
+}
+
+.group-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, #2A3832 0%, rgba(42, 56, 50, 0.15) 100%);
 }
 
 .group-sub {
-    font-size: 10px;
-    font-weight: 500;
+    font-size: 9.5px;
     color: var(--text-muted);
+    white-space: nowrap;
 }
 
-/* KEYFAST 4-Column Tactile Grid (20 quick commands) */
+/* ==========================================================================
+   KEYFAST 5x4 COMPACT PRECISION GRID
+   ========================================================================== */
 .grid-keyfast {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+}
+
+@media (max-width: 274px) {
+    .grid-keyfast {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 .kf-btn {
-    height: 42px;
-    padding: 3px 2px;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border);
+    height: 36px;
+    padding: 2px 2px;
+    background-color: var(--bg-panel);
+    border: 1px solid #2E3230;
     border-radius: var(--radius-md);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     color: var(--text-primary);
     font-family: inherit;
     cursor: pointer;
@@ -421,17 +488,15 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease, transform 0.06s ease;
+    gap: 1px;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
 }
 
 .kf-btn:hover:not(:disabled) {
+    background-color: var(--bg-surface-hover);
     border-color: var(--accent);
-    background-color: #24332d;
-    color: var(--text-primary);
 }
 
-/* Chữ trên nền Emerald bắt buộc dùng #08251A (--on-accent) chuẩn Brand OS */
 .kf-btn:active:not(:disabled),
 .kf-btn.triggered {
     background-color: var(--accent);
@@ -451,12 +516,11 @@ body {
 }
 
 .kf-symbol {
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1.05;
     font-family: var(--font-mono);
     color: var(--brand);
-    transition: color 0.12s ease;
 }
 
 .kf-btn--warn .kf-symbol {
@@ -464,7 +528,7 @@ body {
 }
 
 .kf-label {
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 500;
     color: var(--text-secondary);
     line-height: 1.1;
@@ -472,7 +536,6 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
-    transition: color 0.12s ease;
 }
 
 .kf-btn:hover .kf-label {
@@ -487,22 +550,25 @@ body {
     font-weight: 700;
 }
 
-/* Sheet 1, 2, 3 Rectangular Command Grid */
+/* ==========================================================================
+   SHEET 1, 2, 3 SLEEK COMMAND GRID (3 cols at >=330px, 2 cols at <330px)
+   ========================================================================== */
 .grid-sheet {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 5px;
 }
 
 .sheet-btn {
-    height: 33px;
-    padding: 0 9px;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border);
+    height: 29px;
+    padding: 0 8px;
+    background-color: var(--bg-panel);
+    border: 1px solid #2E3230;
     border-radius: var(--radius-md);
-    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    color: #E2EAE5;
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 500;
     cursor: pointer;
     user-select: none;
@@ -510,14 +576,14 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
-    transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease, transform 0.06s ease;
+    gap: 4px;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
 }
 
 .sheet-btn:hover:not(:disabled) {
+    background-color: var(--bg-surface-hover);
     border-color: var(--accent);
-    background-color: #24332d;
-    color: var(--text-primary);
+    color: #FFFFFF;
 }
 
 .sheet-btn:focus-visible {
@@ -525,26 +591,26 @@ body {
     outline-offset: 1px;
 }
 
-/* Active / Primary Emerald fill -> text #08251A (--on-accent) */
 .sheet-btn:active:not(:disabled),
 .sheet-btn.triggered {
     background-color: var(--accent);
     border-color: var(--accent-hover);
     color: var(--on-accent);
-    font-weight: 650;
+    font-weight: 700;
     transform: translateY(0.5px);
 }
 
+/* Harmonious Emerald Accent Variant for Utility Tools */
 .sheet-btn--accent {
-    background-color: var(--accent);
-    border-color: var(--brand-deep);
-    color: var(--on-accent);
-    font-weight: 650;
+    background-color: rgba(52, 211, 153, 0.09);
+    border-color: rgba(52, 211, 153, 0.34);
+    color: var(--brand-light);
+    font-weight: 600;
 }
 
 .sheet-btn--accent:hover:not(:disabled) {
-    background-color: var(--accent-hover);
-    border-color: var(--accent);
+    background-color: var(--accent);
+    border-color: var(--accent-hover);
     color: var(--on-accent);
 }
 
@@ -556,35 +622,35 @@ body {
     text-align: left;
 }
 
-/* Badge indicating button pops out a floating ScriptUI palette in AE */
+/* Subtle SVG Pop-out Window Indicator */
 .cfg-dot {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-muted);
+    color: #6B7370;
     flex-shrink: 0;
     transition: color 0.12s ease;
 }
 
 .cfg-dot svg {
-    width: 11px;
-    height: 11px;
+    width: 10px !important;
+    height: 10px !important;
     stroke: currentColor;
     fill: none;
-    stroke-width: 1.7;
+    stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
 .kf-btn .cfg-dot {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: 2px;
+    right: 2px;
 }
 
 .kf-btn .cfg-dot svg {
-    width: 9px;
-    height: 9px;
+    width: 8px !important;
+    height: 8px !important;
 }
 
 .sheet-btn:hover .cfg-dot,
@@ -596,7 +662,7 @@ body {
 .sheet-btn.triggered .cfg-dot,
 .kf-btn:active .cfg-dot,
 .kf-btn.triggered .cfg-dot,
-.sheet-btn--accent .cfg-dot {
+.sheet-btn--accent:hover .cfg-dot {
     color: var(--on-accent);
 }
 
@@ -608,13 +674,13 @@ body {
 
 .empty-search {
     display: none;
-    padding: 24px 12px;
+    padding: 20px 12px;
     text-align: center;
     color: var(--text-muted);
     background-color: var(--bg-panel);
     border: 1px dashed var(--border);
-    border-radius: var(--radius-lg);
-    font-size: 12px;
+    border-radius: var(--radius-md);
+    font-size: 11.5px;
 }
 
 .empty-search.visible {
@@ -622,13 +688,13 @@ body {
 }
 
 /* ==========================================================================
-   BOTTOM STATUS FOOTER & COLLAPSIBLE AE CONSOLE DRAWER
+   BOTTOM STATUS BAR & COLLAPSIBLE AE CONSOLE DRAWER
    ========================================================================== */
 .console-drawer {
     display: none;
     flex-direction: column;
-    max-height: 195px;
-    background-color: var(--bg-app);
+    max-height: 185px;
+    background-color: #111312;
     border-top: 1px solid var(--border);
     flex-shrink: 0;
 }
@@ -641,13 +707,13 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px;
+    padding: 5px 10px;
     background-color: var(--bg-topbar);
-    border-bottom: 1px solid #2b2b2b;
+    border-bottom: 1px solid #262928;
 }
 
 .console-title {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -660,8 +726,8 @@ body {
 }
 
 .mini-action {
-    padding: 2px 7px;
-    height: 20px;
+    padding: 1px 6px;
+    height: 19px;
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -696,39 +762,39 @@ body {
 }
 
 .log-item {
-    padding: 4px 7px;
+    padding: 3px 6px;
     border-left: 2px solid var(--border);
     background-color: var(--bg-panel);
-    border-radius: var(--radius-sm);
+    border-radius: 3px;
     word-break: break-word;
 }
 
 .log-item--success {
-    border-left-color: var(--success);
+    border-left-color: var(--brand);
 }
 
 .log-item--preview {
     border-left-color: var(--warning);
-    color: #fde68a;
+    color: #FDE68A;
 }
 
 .log-item--error {
     border-left-color: var(--danger);
     background-color: rgba(248, 113, 113, 0.12);
-    color: #fecaca;
+    color: #FECACA;
 }
 
 .log-ts {
     color: var(--text-muted);
-    margin-right: 6px;
+    margin-right: 5px;
 }
 
 .jsx-preview-box {
     display: none;
-    max-height: 110px;
+    max-height: 105px;
     overflow: auto;
-    padding: 8px;
-    border-top: 1px solid #2b2b2b;
+    padding: 7px 8px;
+    border-top: 1px solid #262928;
     background-color: var(--brand-bg);
     font-family: var(--font-mono);
     font-size: 9.5px;
@@ -740,12 +806,12 @@ body {
     display: block;
 }
 
-/* Bottom Status Bar (reserves right slot for cep-wrapper ↻ Update button) */
+/* Bottom Footer (reserves right 82px slot for cep-wrapper ↻ Update button) */
 .bottom-bar {
-    height: 38px;
-    padding: 0 84px 0 10px;
+    height: 36px;
+    padding: 0 84px 0 8px;
     background-color: var(--bg-topbar);
-    border-top: 1px solid #2c2c2c;
+    border-top: 1px solid #282C2A;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -757,61 +823,48 @@ body {
 .status-trigger {
     flex: 1;
     min-width: 0;
-    height: 26px;
-    padding: 0 7px;
+    height: 24px;
+    padding: 0 6px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: 5px;
     background: transparent;
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 10.5px;
+    font-size: 10px;
     text-align: left;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .status-trigger:hover {
     background-color: var(--bg-panel);
-    border-color: #333333;
     color: var(--text-primary);
 }
 
-.status-icon {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 700;
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
     flex-shrink: 0;
-    background-color: var(--bg-surface);
-    color: var(--text-muted);
 }
 
-.bottom-bar[data-state="running"] .status-icon {
-    background-color: rgba(96, 165, 250, 0.18);
-    color: var(--info);
+.bottom-bar[data-state="running"] .status-dot {
+    background-color: var(--info);
 }
 
-.bottom-bar[data-state="success"] .status-icon {
-    background-color: rgba(34, 197, 94, 0.18);
-    color: #86EFAC;
+.bottom-bar[data-state="success"] .status-dot {
+    background-color: var(--brand);
 }
 
-.bottom-bar[data-state="preview"] .status-icon {
-    background-color: rgba(251, 191, 36, 0.18);
-    color: var(--warning);
+.bottom-bar[data-state="preview"] .status-dot {
+    background-color: var(--warning);
 }
 
-.bottom-bar[data-state="error"] .status-icon {
-    background-color: rgba(248, 113, 113, 0.2);
-    color: var(--danger);
+.bottom-bar[data-state="error"] .status-dot {
+    background-color: var(--danger);
 }
 
 .bottom-bar[data-state="error"] .status-msg {
@@ -827,12 +880,12 @@ body {
 
 .log-toggle-tag {
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 600;
     color: var(--brand);
-    padding: 1px 6px;
-    background-color: var(--accent-soft);
-    border: 1px solid rgba(52, 211, 153, 0.28);
-    border-radius: var(--radius-sm);
+    padding: 1px 5px;
+    background-color: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    border-radius: 3px;
     flex-shrink: 0;
 }
